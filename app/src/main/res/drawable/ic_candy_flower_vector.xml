@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ic_launcher_candy_foreground_vector.xml
+    Flower/petal shape icon for the Candy app.
+    Formed by 6 overlapping circles arranged in a ring.
+    Default fill: deep navy blue (#0D2167), adapts via Monet/Dynamic Color on Pixel.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!--
+        6 circles of radius 22, centered at radius 22 from center (54,54),
+        at 0°, 60°, 120°, 180°, 240°, 300°.
+        Their union creates the 6-petal rounded star flower shape.
+
+        Circle centers:
+          0°   -> (54+22, 54)     = (76, 54)
+          60°  -> (54+11, 54-19.05) = (65, 35)
+          120° -> (54-11, 54-19.05) = (43, 35)
+          180° -> (54-22, 54)     = (32, 54)
+          240° -> (54-11, 54+19.05) = (43, 73)
+          300° -> (54+11, 54+19.05) = (65, 73)
+        r = 22
+    -->
+
+    <!-- Circle 0°: center (76, 54) -->
+    <path
+        android:pathData="M76,54m-22,0a22,22,0,1,0,44,0a22,22,0,1,0,-44,0"
+        android:fillColor="#0D2167"/>
+
+    <!-- Circle 60°: center (65, 35) -->
+    <path
+        android:pathData="M65,35m-22,0a22,22,0,1,0,44,0a22,22,0,1,0,-44,0"
+        android:fillColor="#0D2167"/>
+
+    <!-- Circle 120°: center (43, 35) -->
+    <path
+        android:pathData="M43,35m-22,0a22,22,0,1,0,44,0a22,22,0,1,0,-44,0"
+        android:fillColor="#0D2167"/>
+
+    <!-- Circle 180°: center (32, 54) -->
+    <path
+        android:pathData="M32,54m-22,0a22,22,0,1,0,44,0a22,22,0,1,0,-44,0"
+        android:fillColor="#0D2167"/>
+
+    <!-- Circle 240°: center (43, 73) -->
+    <path
+        android:pathData="M43,73m-22,0a22,22,0,1,0,44,0a22,22,0,1,0,-44,0"
+        android:fillColor="#0D2167"/>
+
+    <!-- Circle 300°: center (65, 73) -->
+    <path
+        android:pathData="M65,73m-22,0a22,22,0,1,0,44,0a22,22,0,1,0,-44,0"
+        android:fillColor="#0D2167"/>
+
+</vector>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Auto Backup rules for Android 11 and lower.
+    Only UI settings are backed up. Step history and GPS data (Room database)
+    and the sensor counter state are intentionally excluded: location data is private,
+    and a restored sensor value would corrupt step counting on a new device.
+    Step history can be moved manually via Export / Import in Settings.
+-->
+<full-backup-content>
+    <include domain="file" path="datastore/settings.preferences_pb" />
+    <include domain="sharedpref" path="settings_fast.xml" />
+</full-backup-content>

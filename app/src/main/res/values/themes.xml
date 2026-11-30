@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.StepCounter" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Material 3 dynamic colors are handled in code, but we can set them here if needed -->
+    </style>
+</resources>

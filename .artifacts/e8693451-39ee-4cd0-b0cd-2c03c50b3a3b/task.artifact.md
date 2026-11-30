@@ -1,0 +1,19 @@
+- [x] Permissions & Manifest Update
+    - [x] Add location permissions to `AndroidManifest.xml`
+    - [x] Declare `LocationTrackingService` in `AndroidManifest.xml`
+- [x] Data Layer Implementation
+    - [x] Create `LocationPoint` entity
+    - [x] Create `VisitedPlace` entity
+    - [x] Create `LocationDao`
+    - [x] Update `StepDatabase` to include new entities
+- [x] Background Tracking Logic
+    - [x] Implement `LocationTrackingService`
+    - [x] Implement stay detection algorithm
+    - [x] Implement Reverse Geocoding via `Geocoder`
+- [x] UI Components
+    - [x] Create `MapViewContainer` (OSM wrapper)
+    - [x] Implement dark theme for the map
+    - [x] Create `ReportScreen` with Timeline
+- [x] Integration
+    - [x] Connect `ReportScreen` to `MainScreen` tabs
+    - [x] Update `MainViewModel` to handle location data

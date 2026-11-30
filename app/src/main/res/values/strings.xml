@@ -1,0 +1,180 @@
+<resources>
+    <string name="app_name">Candy</string>
+    <string name="step_goal">Goal: %d steps</string>
+    <string name="history">History</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="adjust_goal">Adjust Goal</string>
+    <string name="set_goal">Set daily step goal</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="add_steps_test">Add / Subtract Steps (Test)</string>
+    <string name="today">Today</string>
+    <string name="of_steps">of %d steps</string>
+    <string name="tab_today">Home</string>
+    <string name="tab_trophies">Trophies</string>
+    <string name="tab_health">Health</string>
+    <string name="tab_more">More</string>
+    <string name="tab_settings">Settings</string>
+    <string name="km">km</string>
+    <string name="calories">kcal</string>
+    <string name="time">min</string>
+    <string name="hours">h</string>
+    <string name="daily_average">Daily average: %d</string>
+
+    <!-- Appearance / Theme -->
+    <string name="theme_setting">Appearance</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System Default</string>
+    <string name="dynamic_color_title">Dynamic Colors (Material You)</string>
+    <string name="dynamic_color_subtitle">Adapt app colors to wallpaper theme (Android 12+)</string>
+    <string name="floating_bottom_bar_title">Floating Bottom Bar</string>
+    <string name="floating_bottom_bar_subtitle">Floating pill style bottom navigation bar with quick action</string>
+
+    <!-- Language Settings -->
+    <string name="language_setting">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_system">System Default</string>
+
+    <!-- Settings Sections -->
+    <string name="backup_restore_header">Data Backup &amp; Restore</string>
+    <string name="export_title">Export Data File</string>
+    <string name="export_subtitle">Save step history to a JSON file to transfer to another phone</string>
+    <string name="import_title">Import Data File</string>
+    <string name="import_subtitle">Load step history from a previously exported backup file</string>
+    <string name="design_tool_header">Indicator Design</string>
+    <string name="show_design_tool_title">Show Design Tool on Main Screen</string>
+    <string name="show_design_tool_subtitle">Allows real-time tuning of the line</string>
+
+    <!-- Activity / Charts -->
+    <string name="activity_title">Activity</string>
+    <string name="weekly_time">Weekly Time</string>
+    <string name="daily_time">Daily Time</string>
+    <string name="no_sessions">No sessions recorded today</string>
+
+    <!-- Vibration / Haptics -->
+    <string name="vibration_header">Vibration</string>
+    <string name="vibration_bottom_bar_title">Bottom Navigation Bar</string>
+    <string name="vibration_bottom_bar_subtitle">Vibration when switching tabs in the bottom bar</string>
+    <string name="vibration_top_bar_title">Top Bar &amp; Period Switcher</string>
+    <string name="vibration_top_bar_subtitle">Vibration on period toggles (D/W/M) and top bar actions</string>
+    <string name="vibration_buttons_title">Buttons &amp; Controls</string>
+    <string name="vibration_buttons_subtitle">Vibration when pressing buttons, switches, and dialogs</string>
+
+    <!-- Widgets -->
+    <string name="widget_pill_name">Steps: Progress Pill</string>
+    <string name="widget_circular_name">Steps: Activity Ring</string>
+    <string name="widget_weekly_name">Steps: Weekly History</string>
+
+    <!-- Permissions -->
+    <string name="permission_required_title">Permission required</string>
+    <string name="permission_required_message">Candy needs the Physical activity permission to count your steps. Please allow it in the app settings.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="no_step_sensor">This device has no step counter sensor, step tracking is unavailable</string>
+
+    <!-- Export / Import messages -->
+    <string name="export_success">Backup exported successfully!</string>
+    <string name="export_failed">Export failed: %1$s</string>
+    <string name="import_success">Data imported successfully (%1$d days restored)!</string>
+    <string name="import_failed">Import failed: %1$s</string>
+
+    <!-- Route screen -->
+    <string name="grant_permission">Grant Permission</string>
+    <string name="gps_tracking">GPS Tracking</string>
+    <string name="start_walk">Start walk</string>
+    <string name="finish_walk">Finish</string>
+    <string name="no_routes">No routes recorded yet</string>
+    <string name="route_points">%1$d points</string>
+
+    <!-- Notifications -->
+    <string name="step_tracker_title">Step Tracker</string>
+    <string name="step_tracker_text">Today: %1$d steps</string>
+    <string name="step_channel_name">Step Tracker Service</string>
+    <string name="route_tracking_title">%1$s: Route Tracking</string>
+    <string name="tracking_location">Tracking location...</string>
+    <string name="location_channel_name">Location Tracking</string>
+    <string name="unknown_street">Unknown street</string>
+    <string name="unknown_city">Unknown city</string>
+    <string name="unknown_location">Unknown Location</string>
+
+    <!-- Achievements / widgets / charts -->
+    <string name="ach_title_10k">10,000 Steps in a Day</string>
+    <string name="ach_desc_10k">Walk 10,000 steps in a single day</string>
+    <string name="ach_title_20k">20,000 Steps in a Day</string>
+    <string name="ach_desc_20k">Walk 20,000 steps in a single day</string>
+    <string name="ach_title_30k">30,000 Steps in a Day</string>
+    <string name="ach_desc_30k">Walk 30,000 steps in a single day</string>
+    <string name="ach_title_40k">40,000 Steps in a Day</string>
+    <string name="ach_desc_40k">Walk 40,000 steps in a single day</string>
+    <string name="ach_title_50k">50,000 Steps in a Day</string>
+    <string name="ach_desc_50k">Walk 50,000 steps in a single day (Ultra Marathon)</string>
+    <string name="ach_weekly_title">Weekly March</string>
+    <string name="ach_weekly_desc">Walk 10,000 steps every day for 7 consecutive days</string>
+    <string name="ach_streak_unlocked">Record: %1$s days in a row (Unlocked)</string>
+    <string name="ach_streak_progress">Streak record: %1$s / 7 days</string>
+    <string name="ach_all_time_record">All-Time Personal Record</string>
+    <string name="ach_steps_per_day">steps / day</string>
+    <string name="ach_unlocked_trophies">Unlocked Trophies</string>
+    <string name="design_tool_label">Design Tool</string>
+    <string name="done_label">Done</string>
+    <string name="pointer_label">Pointer:</string>
+    <string name="style_wavy">Wavy</string>
+    <string name="style_static">Static</string>
+    <string name="style_none">None</string>
+    <string name="frequency_label">Frequency: %1$s</string>
+    <string name="amplitude_label">Amplitude: %1$sdp</string>
+    <string name="minutes_compact">%1$sm</string>
+    <string name="out_of_goal">out of %1$s</string>
+    <string name="steps_count">%1$s steps</string>
+    <string name="today_steps_label">Today\'s Steps</string>
+    <string name="distance_label">Distance</string>
+    <string name="calories_label">Calories</string>
+    <string name="kcal_value">%1$s kcal</string>
+    <string name="active_label">Active</string>
+    <string name="min_value">%1$s min</string>
+    <string name="out_of_goal_steps">out of %1$s steps</string>
+    <string name="goals_met_days">🔥 %1$s/7 days</string>
+    <string name="goals_met_days_short">🔥 %1$s/7 d</string>
+    <string name="total_7d_label">Total (7d)</string>
+    <string name="daily_avg_label">Daily avg</string>
+    <string name="unit_km">km</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_min">min</string>
+    <string name="week_total_steps">7-day total: %1$s steps</string>
+    <string name="goal_reached">Goal reached! 🎉</string>
+    <string name="remaining_to_go">%1$s to go</string>
+    <string name="done_emoji">Done 🎉</string>
+    <string name="remaining_left">%1$s left</string>
+    <string name="steps_label">Steps</string>
+    <string name="ach_record_done">Record: %1$s steps (Unlocked)</string>
+    <string name="ach_record_progress">Record: %1$s / %2$s steps</string>
+    <string name="tab_day_short">D</string>
+    <string name="tab_week_short">W</string>
+    <string name="tab_month_short">M</string>
+    <string name="time_hours_minutes">%1$d h %2$d min</string>
+    <string name="time_minutes">%1$d min</string>
+    <string name="week_labels">M,T,W,T,F,S,S</string>
+
+    <!-- Health Connect -->
+    <string name="health_connect_header">Health Connect (Sync)</string>
+    <string name="health_connect_title">Sync with other apps</string>
+    <string name="health_connect_subtitle">Transfer step history from Google Fit, Samsung Health, Garmin, and others when switching to Candy.</string>
+    <string name="health_connect_status_connected">Connected</string>
+    <string name="health_connect_status_not_connected">Not connected</string>
+    <string name="health_connect_connect_button">Connect Health Connect</string>
+    <string name="health_connect_sync_button">Import step history</string>
+    <string name="health_connect_sync_description">Import past steps for the last year (365 days)</string>
+    <string name="health_connect_syncing">Syncing... (%1$d / %2$d days)</string>
+    <string name="health_connect_sync_success">Synced %1$d days of step history!</string>
+    <string name="health_connect_sync_no_new_data">All steps are already up to date!</string>
+    <string name="health_connect_sync_failed">Sync failed: %1$s</string>
+    <string name="health_connect_install_title">Install Health Connect</string>
+    <string name="health_connect_install_subtitle">Health Connect service from Google Play is required to sync with other apps.</string>
+    <string name="health_connect_install_button">Install from Google Play</string>
+    <string name="health_connect_update_title">Update Health Connect</string>
+    <string name="health_connect_update_subtitle">Please update Health Connect in Google Play to sync steps.</string>
+    <string name="health_connect_settings_title">Health Connect Settings</string>
+    <string name="health_connect_settings_subtitle">Manage permissions and connected apps in system settings</string>
+    <string name="health_connect_not_supported">Health Connect is not supported on this device</string>
+</resources>

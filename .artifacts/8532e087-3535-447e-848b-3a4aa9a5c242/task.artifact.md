@@ -1,0 +1,6 @@
+- `[ ]` Step 1: Add dependencies and update manifest
+- `[ ]` Step 2: Implement Room database for locations and places
+- `[ ]` Step 3: Create `LocationTrackerService` with stop detection logic
+- `[ ]` Step 4: Implement OSM Map Composable
+- `[ ]` Step 5: Update "Report" tab with Map and Timeline
+- `[ ]` Step 6: Verification and final walkthrough

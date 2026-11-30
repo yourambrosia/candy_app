@@ -1,0 +1,180 @@
+<resources>
+    <string name="app_name">Candy</string>
+    <string name="step_goal">Цель: %d шагов</string>
+    <string name="history">История</string>
+    <string name="yesterday">Вчера</string>
+    <string name="adjust_goal">Изменить цель</string>
+    <string name="set_goal">Указать дневную цель шагов</string>
+    <string name="cancel">Отмена</string>
+    <string name="save">Сохранить</string>
+    <string name="add_steps_test">Добавить / убавить шаги (Тест)</string>
+    <string name="today">Сегодня</string>
+    <string name="of_steps">из %d шагов</string>
+    <string name="tab_today">Главная</string>
+    <string name="tab_trophies">Трофеи</string>
+    <string name="tab_health">Здоровье</string>
+    <string name="tab_more">Ещё</string>
+    <string name="tab_settings">Настройки</string>
+    <string name="km">км</string>
+    <string name="calories">ккал</string>
+    <string name="time">мин</string>
+    <string name="hours">ч</string>
+    <string name="daily_average">Среднее за день: %d</string>
+
+    <!-- Appearance / Theme -->
+    <string name="theme_setting">Внешний вид</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_system">Системная по умолчанию</string>
+    <string name="dynamic_color_title">Адаптивные цвета (Material You)</string>
+    <string name="dynamic_color_subtitle">Адаптировать цвета приложения под обои (Android 12+)</string>
+    <string name="floating_bottom_bar_title">Плавающее нижнее меню</string>
+    <string name="floating_bottom_bar_subtitle">Плавающая капсульная панель навигации как на картинке</string>
+
+    <!-- Language Settings -->
+    <string name="language_setting">Язык</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_system">Системный по умолчанию</string>
+
+    <!-- Settings Sections -->
+    <string name="backup_restore_header">Резервное копирование и экспорт данных</string>
+    <string name="export_title">Экспорт файла данных</string>
+    <string name="export_subtitle">Сохранить историю шагов в файл JSON для переноса на другой телефон</string>
+    <string name="import_title">Импорт файла данных</string>
+    <string name="import_subtitle">Загрузить историю шагов из ранее экспортированного файла резервной копии</string>
+    <string name="design_tool_header">Настройка индикатора</string>
+    <string name="show_design_tool_title">Показывать конструктор на главном экране</string>
+    <string name="show_design_tool_subtitle">Позволяет настраивать линию в реальном времени</string>
+
+    <!-- Activity / Charts -->
+    <string name="activity_title">Активность</string>
+    <string name="weekly_time">Время за неделю</string>
+    <string name="daily_time">Время за день</string>
+    <string name="no_sessions">Сегодня нет записанных прогулок</string>
+
+    <!-- Vibration / Haptics -->
+    <string name="vibration_header">Вибрация</string>
+    <string name="vibration_bottom_bar_title">Нижнее меню навигации</string>
+    <string name="vibration_bottom_bar_subtitle">Вибрация при переключении вкладок в нижнем меню</string>
+    <string name="vibration_top_bar_title">Верхняя панель и переключатели</string>
+    <string name="vibration_top_bar_subtitle">Вибрация при выборе периода (Д/Н/М) и действиях вверху</string>
+    <string name="vibration_buttons_title">Кнопки и элементы управления</string>
+    <string name="vibration_buttons_subtitle">Вибрация при нажатии кнопок, переключателей и диалогов</string>
+
+    <!-- Widgets -->
+    <string name="widget_pill_name">Шаги: Шкала прогресса</string>
+    <string name="widget_circular_name">Шаги: Кольцо активности</string>
+    <string name="widget_weekly_name">Шаги: Недельный график</string>
+
+    <!-- Permissions -->
+    <string name="permission_required_title">Нужно разрешение</string>
+    <string name="permission_required_message">Для подсчёта шагов Candy нужно разрешение «Физическая активность». Включите его в настройках приложения.</string>
+    <string name="open_settings">Открыть настройки</string>
+    <string name="no_step_sensor">На этом устройстве нет датчика шагов, подсчёт шагов недоступен</string>
+
+    <!-- Export / Import messages -->
+    <string name="export_success">Резервная копия успешно экспортирована!</string>
+    <string name="export_failed">Ошибка экспорта: %1$s</string>
+    <string name="import_success">Данные успешно импортированы (восстановлено дней: %1$d)!</string>
+    <string name="import_failed">Ошибка импорта: %1$s</string>
+
+    <!-- Route screen -->
+    <string name="grant_permission">Дать разрешение</string>
+    <string name="gps_tracking">GPS-трекинг</string>
+    <string name="start_walk">Начать прогулку</string>
+    <string name="finish_walk">Завершить</string>
+    <string name="no_routes">Маршрутов пока нет</string>
+    <string name="route_points">Точек: %1$d</string>
+
+    <!-- Notifications -->
+    <string name="step_tracker_title">Трекер шагов</string>
+    <string name="step_tracker_text">Сегодня: %1$d шагов</string>
+    <string name="step_channel_name">Служба подсчёта шагов</string>
+    <string name="route_tracking_title">%1$s: запись маршрута</string>
+    <string name="tracking_location">Запись маршрута…</string>
+    <string name="location_channel_name">Запись маршрута</string>
+    <string name="unknown_street">Неизвестная улица</string>
+    <string name="unknown_city">Неизвестный город</string>
+    <string name="unknown_location">Неизвестное место</string>
+
+    <!-- Achievements / widgets / charts -->
+    <string name="ach_title_10k">10 000 шагов за день</string>
+    <string name="ach_desc_10k">Пройдите 10 000 шагов за один день</string>
+    <string name="ach_title_20k">20 000 шагов за день</string>
+    <string name="ach_desc_20k">Пройдите 20 000 шагов за один день</string>
+    <string name="ach_title_30k">30 000 шагов за день</string>
+    <string name="ach_desc_30k">Пройдите 30 000 шагов за один день</string>
+    <string name="ach_title_40k">40 000 шагов за день</string>
+    <string name="ach_desc_40k">Пройдите 40 000 шагов за один день</string>
+    <string name="ach_title_50k">50 000 шагов за день</string>
+    <string name="ach_desc_50k">Пройдите 50 000 шагов за один день (Ультра марафон)</string>
+    <string name="ach_weekly_title">Недельный марш</string>
+    <string name="ach_weekly_desc">Пройдите 10 000 шагов каждый день в течение 7 дней подряд</string>
+    <string name="ach_streak_unlocked">Рекорд: %1$s дней подряд (Выполнено)</string>
+    <string name="ach_streak_progress">Рекорд серии: %1$s / 7 дней</string>
+    <string name="ach_all_time_record">Личный рекорд за всё время</string>
+    <string name="ach_steps_per_day">шагов за день</string>
+    <string name="ach_unlocked_trophies">Разблокировано трофеев</string>
+    <string name="design_tool_label">Конструктор</string>
+    <string name="done_label">Готово</string>
+    <string name="pointer_label">Указатель:</string>
+    <string name="style_wavy">Волнистый</string>
+    <string name="style_static">Прямой</string>
+    <string name="style_none">Нет</string>
+    <string name="frequency_label">Частота: %1$s</string>
+    <string name="amplitude_label">Амплитуда: %1$sdp</string>
+    <string name="minutes_compact">%1$sмин</string>
+    <string name="out_of_goal">из %1$s</string>
+    <string name="steps_count">%1$s шагов</string>
+    <string name="today_steps_label">Шаги за сегодня</string>
+    <string name="distance_label">Дистанция</string>
+    <string name="calories_label">Калории</string>
+    <string name="kcal_value">%1$s ккал</string>
+    <string name="active_label">Активность</string>
+    <string name="min_value">%1$s мин</string>
+    <string name="out_of_goal_steps">из %1$s шагов</string>
+    <string name="goals_met_days">🔥 %1$s/7 дней</string>
+    <string name="goals_met_days_short">🔥 %1$s/7 дн</string>
+    <string name="total_7d_label">Всего за 7 дн</string>
+    <string name="daily_avg_label">В среднем</string>
+    <string name="unit_km">км</string>
+    <string name="unit_kcal">ккал</string>
+    <string name="unit_min">мин</string>
+    <string name="week_total_steps">Всего за 7 дней: %1$s шагов</string>
+    <string name="goal_reached">Цель выполнена! 🎉</string>
+    <string name="remaining_to_go">Осталось %1$s шагов</string>
+    <string name="done_emoji">Выполнено 🎉</string>
+    <string name="remaining_left">Осталось %1$s</string>
+    <string name="steps_label">Шаги</string>
+    <string name="ach_record_done">Рекорд: %1$s шагов (Выполнено)</string>
+    <string name="ach_record_progress">Рекорд: %1$s / %2$s шагов</string>
+    <string name="tab_day_short">Д</string>
+    <string name="tab_week_short">Н</string>
+    <string name="tab_month_short">М</string>
+    <string name="time_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="time_minutes">%1$d мин</string>
+    <string name="week_labels">Пн,Вт,Ср,Чт,Пт,Сб,Вс</string>
+
+    <!-- Health Connect -->
+    <string name="health_connect_header">Health Connect (Синхронизация)</string>
+    <string name="health_connect_title">Синхронизация с другими приложениями</string>
+    <string name="health_connect_subtitle">Переносите историю шагов из Google Fit, Samsung Health, Garmin и других при переходе в Candy.</string>
+    <string name="health_connect_status_connected">Подключено</string>
+    <string name="health_connect_status_not_connected">Не подключено</string>
+    <string name="health_connect_connect_button">Подключить Health Connect</string>
+    <string name="health_connect_sync_button">Импортировать историю шагов</string>
+    <string name="health_connect_sync_description">Загрузить шаги за прошедший год (365 дней)</string>
+    <string name="health_connect_syncing">Синхронизация... (%1$d из %2$d дн.)</string>
+    <string name="health_connect_sync_success">Успешно перенесены шаги за %1$d дн.!</string>
+    <string name="health_connect_sync_no_new_data">Все шаги уже актуальны!</string>
+    <string name="health_connect_sync_failed">Ошибка синхронизации: %1$s</string>
+    <string name="health_connect_install_title">Установить Health Connect</string>
+    <string name="health_connect_install_subtitle">Для переноса данных с других приложений требуется сервис Health Connect из Google Play.</string>
+    <string name="health_connect_install_button">Установить из Google Play</string>
+    <string name="health_connect_update_title">Обновить Health Connect</string>
+    <string name="health_connect_update_subtitle">Обновите Health Connect в Google Play для синхронизации шагов.</string>
+    <string name="health_connect_settings_title">Настройки Health Connect</string>
+    <string name="health_connect_settings_subtitle">Управление доступом и подключенными приложениями в системе</string>
+    <string name="health_connect_not_supported">Health Connect не поддерживается на этом устройстве</string>
+</resources>
