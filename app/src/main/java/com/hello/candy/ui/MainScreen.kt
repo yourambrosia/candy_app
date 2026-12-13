@@ -18,6 +18,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -25,16 +29,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hello.candy.R
 import com.hello.candy.ui.components.FloatingBottomBar
+import com.hello.candy.ui.components.MorphIconButton
 import com.hello.candy.ui.components.PeriodToggleGroup
 import com.hello.candy.ui.components.TabItem
 import com.hello.candy.ui.utils.HapticHelper
 import com.hello.candy.ui.views.TodayScreen
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MainScreen(viewModel: MainViewModel, onNavigateToSettings: () -> Unit) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedPeriodIdx by remember { mutableIntStateOf(0) }
+    var bottomBarVisible by remember { mutableStateOf(true) }
+
+    LaunchedEffect(selectedTab, selectedPeriodIdx) {
+        bottomBarVisible = true
+    }
+
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y < -12f) {
+                    bottomBarVisible = false
+                } else if (available.y > 12f) {
+                    bottomBarVisible = true
+                }
+                return Offset.Zero
+            }
+        }
+    }
 
     val floatingBottomBarEnabled by viewModel.floatingBottomBarEnabled.collectAsState()
 
@@ -96,27 +119,28 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToSettings: () -> Unit) {
                     }
 
                     if (selectedTab != 2) {
-                        IconButton(
+                        MorphIconButton(
+                            toggled = false,
                             onClick = {
                                 HapticHelper.performTopBarHaptic(context, haptic)
                                 selectedTab = 2
                             },
+                            icon = Icons.Default.Settings,
+                            restingPolygon = MaterialShapes.Clover4Leaf,
+                            toggledPolygon = MaterialShapes.Cookie6Sided,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            size = 40.dp,
+                            iconSize = 20.dp,
+                            contentDescription = "Settings",
                             modifier = Modifier.align(Alignment.CenterEnd)
-                        ) {
-                            Icon(Icons.Default.Settings, contentDescription = "Settings")
-                        }
+                        )
                     }
                 }
             }
         },
         bottomBar = {
-            if (floatingBottomBarEnabled) {
-                FloatingBottomBar(
-                    tabs = tabs,
-                    selectedTab = selectedTab,
-                    onTabSelected = { selectedTab = it }
-                )
-            } else {
+            if (!floatingBottomBarEnabled) {
                 NavigationBar {
                     tabs.forEachIndexed { index, tab ->
                         NavigationBarItem(
@@ -136,7 +160,7 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToSettings: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
+                .nestedScroll(nestedScrollConnection)
         ) {
             AnimatedContent(
                 targetState = selectedTab,
@@ -149,7 +173,12 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToSettings: () -> Unit) {
                         )
                 },
                 label = "bottom_bar_tab_switch",
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        top = padding.calculateTopPadding(),
+                        bottom = if (floatingBottomBarEnabled) 0.dp else padding.calculateBottomPadding()
+                    )
             ) { targetTab ->
                 when (targetTab) {
                     0 -> TodayScreen(
@@ -163,6 +192,16 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToSettings: () -> Unit) {
                         onNavigateBack = { selectedTab = 0 }
                     )
                 }
+            }
+
+            if (floatingBottomBarEnabled) {
+                FloatingBottomBar(
+                    tabs = tabs,
+                    selectedTab = selectedTab,
+                    onTabSelected = { selectedTab = it },
+                    visible = bottomBarVisible,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
             }
         }
     }

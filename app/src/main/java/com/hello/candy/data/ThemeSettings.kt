@@ -7,6 +7,7 @@ package com.hello.candy.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.hello.candy.ui.IndicatorStyle
@@ -35,6 +36,9 @@ class ThemeSettings(private val context: Context) {
         val USER_WEIGHT_KG_KEY = androidx.datastore.preferences.core.intPreferencesKey("user_weight_kg")
         val ONBOARDING_COMPLETED_KEY = androidx.datastore.preferences.core.booleanPreferencesKey("onboarding_completed")
         val INDICATOR_STYLE_KEY = stringPreferencesKey("indicator_style")
+        val WAVE_AMPLITUDE_KEY = floatPreferencesKey("wave_amplitude")
+        val WAVE_FREQUENCY_KEY = floatPreferencesKey("wave_frequency")
+        val RING_STROKE_WIDTH_KEY = floatPreferencesKey("ring_stroke_width")
     }
 
     fun getInitialTheme(): AppTheme {
@@ -86,6 +90,18 @@ class ThemeSettings(private val context: Context) {
     fun getInitialIndicatorStyle(): IndicatorStyle {
         val name = prefs.getString("indicator_style", null) ?: return IndicatorStyle.WAVY_THUMB
         return runCatching { IndicatorStyle.valueOf(name) }.getOrDefault(IndicatorStyle.WAVY_THUMB)
+    }
+
+    fun getInitialWaveAmplitude(): Float {
+        return prefs.getFloat("wave_amplitude", 5f).coerceIn(0f, 14f)
+    }
+
+    fun getInitialWaveFrequency(): Float {
+        return prefs.getFloat("wave_frequency", 17f).coerceIn(8f, 36f)
+    }
+
+    fun getInitialRingStrokeWidth(): Float {
+        return prefs.getFloat("ring_stroke_width", 7f).coerceIn(4f, 14f)
     }
 
     val themeFlow: Flow<AppTheme> = context.dataStore.data.map { preferences ->
@@ -227,6 +243,30 @@ class ThemeSettings(private val context: Context) {
         prefs.edit().putString("indicator_style", style.name).apply()
         context.dataStore.edit { preferences ->
             preferences[INDICATOR_STYLE_KEY] = style.name
+        }
+    }
+
+    suspend fun setWaveAmplitude(value: Float) {
+        val clamped = value.coerceIn(0f, 14f)
+        prefs.edit().putFloat("wave_amplitude", clamped).apply()
+        context.dataStore.edit { preferences ->
+            preferences[WAVE_AMPLITUDE_KEY] = clamped
+        }
+    }
+
+    suspend fun setWaveFrequency(value: Float) {
+        val clamped = value.coerceIn(8f, 36f)
+        prefs.edit().putFloat("wave_frequency", clamped).apply()
+        context.dataStore.edit { preferences ->
+            preferences[WAVE_FREQUENCY_KEY] = clamped
+        }
+    }
+
+    suspend fun setRingStrokeWidth(value: Float) {
+        val clamped = value.coerceIn(4f, 14f)
+        prefs.edit().putFloat("ring_stroke_width", clamped).apply()
+        context.dataStore.edit { preferences ->
+            preferences[RING_STROKE_WIDTH_KEY] = clamped
         }
     }
 }

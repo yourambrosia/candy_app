@@ -7,7 +7,12 @@ package com.hello.candy.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -21,30 +26,44 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import com.hello.candy.ui.utils.HapticHelper
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.graphics.shapes.RoundedPolygon
 import com.hello.candy.R
 import com.hello.candy.data.AppLanguage
 import com.hello.candy.data.AppTheme
 import com.hello.candy.data.StepMetrics
+import com.hello.candy.ui.components.RingDesignSheet
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 
-@OptIn(ExperimentalMaterial3Api::class)
+fun expressiveGroupShape(index: Int, count: Int): RoundedCornerShape = when {
+    count <= 1 -> RoundedCornerShape(24.dp)
+    index == 0 -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
+    index == count - 1 -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+    else -> RoundedCornerShape(6.dp)
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
     var showThemeDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showHeightDialog by remember { mutableStateOf(false) }
     var showWeightDialog by remember { mutableStateOf(false) }
+    var showRingDesignSheet by remember { mutableStateOf(false) }
     val currentTheme by viewModel.theme.collectAsState()
     val currentLanguage by viewModel.language.collectAsState()
     val goalNotificationEnabled by viewModel.goalNotificationEnabled.collectAsState()
@@ -108,12 +127,15 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
     
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 116.dp)
         ) {
+            val appearanceCount = 5
+
             item {
                 SettingsSectionHeader(stringResource(R.string.theme_setting))
             }
-            
+
             item {
                 SettingsClickableItem(
                     title = stringResource(R.string.theme_setting),
@@ -123,7 +145,11 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                         AppTheme.SYSTEM -> stringResource(R.string.theme_system)
                     },
                     icon = Icons.Default.ColorLens,
-                    onClick = { showThemeDialog = true }
+                    onClick = { showThemeDialog = true },
+                    shape = expressiveGroupShape(0, appearanceCount),
+                    badgePolygon = MaterialShapes.Sunny,
+                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
 
@@ -136,7 +162,11 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                         AppLanguage.SYSTEM -> stringResource(R.string.language_system)
                     },
                     icon = Icons.Default.Language,
-                    onClick = { showLanguageDialog = true }
+                    onClick = { showLanguageDialog = true },
+                    shape = expressiveGroupShape(1, appearanceCount),
+                    badgePolygon = MaterialShapes.Clover4Leaf,
+                    badgeColor = MaterialTheme.colorScheme.secondaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
 
@@ -147,28 +177,47 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     subtitle = stringResource(R.string.floating_bottom_bar_subtitle),
                     icon = Icons.Default.Settings,
                     checked = floatingBottomBarEnabled,
-                    onCheckedChange = { viewModel.setFloatingBottomBarEnabled(it) }
+                    onCheckedChange = { viewModel.setFloatingBottomBarEnabled(it) },
+                    shape = expressiveGroupShape(2, appearanceCount),
+                    badgePolygon = MaterialShapes.Pill,
+                    badgeColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 )
             }
 
-            if (com.hello.candy.BuildConfig.DEBUG) {
-                item {
-                    val showDesignTool by viewModel.showDesignTool.collectAsState()
-                    SettingsSwitchItem(
-                        title = stringResource(R.string.show_design_tool_title),
-                        subtitle = stringResource(R.string.show_design_tool_subtitle),
-                        icon = Icons.Default.Edit,
-                        checked = showDesignTool,
-                        onCheckedChange = { viewModel.setShowDesignTool(it) }
-                    )
-                }
+            item {
+                SettingsClickableItem(
+                    title = stringResource(R.string.ring_design_setting_title),
+                    subtitle = stringResource(R.string.ring_design_setting_subtitle),
+                    icon = Icons.Default.Tune,
+                    onClick = { showRingDesignSheet = true },
+                    shape = expressiveGroupShape(3, appearanceCount),
+                    badgePolygon = MaterialShapes.Cookie6Sided,
+                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
             }
 
             item {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+                val vibrationBottomBar by viewModel.vibrationBottomBar.collectAsState()
+                val vibrationTopBar by viewModel.vibrationTopBar.collectAsState()
+                val vibrationButtons by viewModel.vibrationButtons.collectAsState()
+                val vibrationEnabled = vibrationBottomBar || vibrationTopBar || vibrationButtons
+                SettingsSwitchItem(
+                    title = stringResource(R.string.vibration_header),
+                    subtitle = stringResource(R.string.onboarding_vibration_subtitle),
+                    icon = Icons.Default.Vibration,
+                    checked = vibrationEnabled,
+                    onCheckedChange = { viewModel.setAllVibrationEnabled(it) },
+                    shape = expressiveGroupShape(4, appearanceCount),
+                    badgePolygon = MaterialShapes.Cookie7Sided,
+                    badgeColor = MaterialTheme.colorScheme.secondaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
             }
 
             item {
+                Spacer(modifier = Modifier.height(8.dp))
                 SettingsSectionHeader(stringResource(R.string.profile_metrics_header))
             }
 
@@ -178,7 +227,11 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     title = stringResource(R.string.height_setting_title),
                     subtitle = stringResource(R.string.height_setting_value, userHeightCm, strideCm),
                     icon = Icons.Default.Height,
-                    onClick = { showHeightDialog = true }
+                    onClick = { showHeightDialog = true },
+                    shape = expressiveGroupShape(0, 2),
+                    badgePolygon = MaterialShapes.Pentagon,
+                    badgeColor = MaterialTheme.colorScheme.secondaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
 
@@ -187,15 +240,16 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     title = stringResource(R.string.weight_setting_title),
                     subtitle = stringResource(R.string.weight_setting_value, userWeightKg),
                     icon = Icons.Default.MonitorWeight,
-                    onClick = { showWeightDialog = true }
+                    onClick = { showWeightDialog = true },
+                    shape = expressiveGroupShape(1, 2),
+                    badgePolygon = MaterialShapes.Cookie9Sided,
+                    badgeColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 )
             }
 
             item {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
-            }
-
-            item {
+                Spacer(modifier = Modifier.height(8.dp))
                 SettingsSectionHeader(stringResource(R.string.notifications_header))
             }
 
@@ -205,56 +259,16 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     subtitle = stringResource(R.string.goal_notification_setting_subtitle),
                     icon = Icons.Default.NotificationsActive,
                     checked = goalNotificationEnabled,
-                    onCheckedChange = { viewModel.setGoalNotificationEnabled(it) }
+                    onCheckedChange = { viewModel.setGoalNotificationEnabled(it) },
+                    shape = expressiveGroupShape(0, 1),
+                    badgePolygon = MaterialShapes.SoftBurst,
+                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
 
             item {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
-            }
-
-            item {
-                SettingsSectionHeader(stringResource(R.string.vibration_header))
-            }
-
-            item {
-                val vibrationBottomBar by viewModel.vibrationBottomBar.collectAsState()
-                SettingsSwitchItem(
-                    title = stringResource(R.string.vibration_bottom_bar_title),
-                    subtitle = stringResource(R.string.vibration_bottom_bar_subtitle),
-                    icon = Icons.Default.Vibration,
-                    checked = vibrationBottomBar,
-                    onCheckedChange = { viewModel.setVibrationBottomBar(it) }
-                )
-            }
-
-            item {
-                val vibrationTopBar by viewModel.vibrationTopBar.collectAsState()
-                SettingsSwitchItem(
-                    title = stringResource(R.string.vibration_top_bar_title),
-                    subtitle = stringResource(R.string.vibration_top_bar_subtitle),
-                    icon = Icons.Default.TouchApp,
-                    checked = vibrationTopBar,
-                    onCheckedChange = { viewModel.setVibrationTopBar(it) }
-                )
-            }
-
-            item {
-                val vibrationButtons by viewModel.vibrationButtons.collectAsState()
-                SettingsSwitchItem(
-                    title = stringResource(R.string.vibration_buttons_title),
-                    subtitle = stringResource(R.string.vibration_buttons_subtitle),
-                    icon = Icons.Default.RadioButtonChecked,
-                    checked = vibrationButtons,
-                    onCheckedChange = { viewModel.setVibrationButtons(it) }
-                )
-            }
-
-            item {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
-            }
-
-            item {
+                Spacer(modifier = Modifier.height(8.dp))
                 SettingsSectionHeader(stringResource(R.string.backup_restore_header))
             }
 
@@ -267,7 +281,11 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     icon = Icons.Default.FileUpload,
                     onClick = {
                         exportLauncher.launch(defaultFileName)
-                    }
+                    },
+                    shape = expressiveGroupShape(0, 3),
+                    badgePolygon = MaterialShapes.Arch,
+                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
 
@@ -278,12 +296,12 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     icon = Icons.Default.FileDownload,
                     onClick = {
                         importLauncher.launch(arrayOf("application/json", "*/*"))
-                    }
+                    },
+                    shape = expressiveGroupShape(1, 3),
+                    badgePolygon = MaterialShapes.ClamShell,
+                    badgeColor = MaterialTheme.colorScheme.secondaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 )
-            }
-
-            item {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
             }
 
             item {
@@ -293,7 +311,11 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     icon = Icons.Default.Refresh,
                     onClick = {
                         viewModel.restartOnboarding()
-                    }
+                    },
+                    shape = expressiveGroupShape(2, 3),
+                    badgePolygon = MaterialShapes.Sunny,
+                    badgeColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 )
             }
         }
@@ -356,6 +378,13 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
             }
         )
     }
+
+    if (showRingDesignSheet) {
+        RingDesignSheet(
+            viewModel = viewModel,
+            onDismiss = { showRingDesignSheet = false }
+        )
+    }
 }
 
 @Composable
@@ -369,74 +398,206 @@ fun SettingsSectionHeader(title: String) {
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsClickableItem(
     title: String,
     subtitle: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    shape: Shape? = null,
+    badgePolygon: RoundedPolygon? = null,
+    badgeColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    badgeContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val cardScale = remember { Animatable(1f) }
+    val badgeSpin = remember { Animatable(0f) }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                HapticHelper.performButtonHaptic(context, haptic)
-                onClick()
+    val rowContent: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) {
+                    HapticHelper.performButtonHaptic(context, haptic)
+                    scope.launch {
+                        cardScale.snapTo(0.97f)
+                        cardScale.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium))
+                    }
+                    scope.launch {
+                        badgeSpin.animateTo(
+                            badgeSpin.value + 45f,
+                            spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow)
+                        )
+                    }
+                    onClick()
+                }
+                .padding(horizontal = if (shape != null) 18.dp else 24.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (icon != null) {
+                val badgeShape = (badgePolygon ?: MaterialShapes.Cookie9Sided).toShape()
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .graphicsLayer { rotationZ = badgeSpin.value }
+                        .clip(badgeShape)
+                        .background(badgeColor),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = badgeContentColor,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .graphicsLayer { rotationZ = -badgeSpin.value }
+                    )
+                }
+                Spacer(modifier = Modifier.width(16.dp))
             }
-            .padding(horizontal = 24.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = title, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+
+    if (shape != null) {
+        Surface(
+            shape = shape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 1.dp)
+                .graphicsLayer {
+                    scaleX = cardScale.value
+                    scaleY = cardScale.value
+                }
+                .clip(shape)
+        ) {
+            rowContent()
         }
+    } else {
+        rowContent()
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsSwitchItem(
     title: String,
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    icon: androidx.compose.ui.graphics.vector.ImageVector? = null
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    shape: Shape? = null,
+    badgePolygon: RoundedPolygon? = null,
+    badgeColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    badgeContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val cardScale = remember { Animatable(1f) }
+    val badgeSpin = remember { Animatable(0f) }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                HapticHelper.performButtonHaptic(context, haptic)
-                onCheckedChange(!checked)
+    val rowContent: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) {
+                    HapticHelper.performButtonHaptic(context, haptic)
+                    scope.launch {
+                        cardScale.snapTo(0.97f)
+                        cardScale.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium))
+                    }
+                    scope.launch {
+                        badgeSpin.animateTo(
+                            badgeSpin.value + 45f,
+                            spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow)
+                        )
+                    }
+                    onCheckedChange(!checked)
+                }
+                .padding(horizontal = if (shape != null) 18.dp else 24.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (icon != null) {
+                val badgeShape = (badgePolygon ?: MaterialShapes.Cookie9Sided).toShape()
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .graphicsLayer { rotationZ = badgeSpin.value }
+                        .clip(badgeShape)
+                        .background(badgeColor),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = badgeContentColor,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .graphicsLayer { rotationZ = -badgeSpin.value }
+                    )
+                }
+                Spacer(modifier = Modifier.width(16.dp))
             }
-            .padding(horizontal = 24.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(modifier = Modifier.width(16.dp))
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = {
-                HapticHelper.performButtonHaptic(context, haptic)
-                onCheckedChange(it)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = title, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        )
+            Spacer(modifier = Modifier.width(12.dp))
+            Switch(
+                checked = checked,
+                onCheckedChange = {
+                    HapticHelper.performButtonHaptic(context, haptic)
+                    scope.launch {
+                        badgeSpin.animateTo(
+                            badgeSpin.value + 45f,
+                            spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow)
+                        )
+                    }
+                    onCheckedChange(it)
+                }
+            )
+        }
+    }
+
+    if (shape != null) {
+        Surface(
+            shape = shape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 1.dp)
+                .graphicsLayer {
+                    scaleX = cardScale.value
+                    scaleY = cardScale.value
+                }
+                .clip(shape)
+        ) {
+            rowContent()
+        }
+    } else {
+        rowContent()
     }
 }
 

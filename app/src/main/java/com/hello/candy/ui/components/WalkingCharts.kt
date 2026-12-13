@@ -5,28 +5,34 @@
  */
 package com.hello.candy.ui.components
 
-import android.os.Build
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hello.candy.R
 import com.hello.candy.data.StepEntry
+import com.hello.candy.ui.utils.HapticHelper
 import java.util.*
 
 @Composable
@@ -61,14 +67,23 @@ fun DailyWalkingTimeChart(
     }
 
     val maxSlotValue = (slots.maxOrNull() ?: 1f).coerceAtLeast(10f)
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+
+    val barGrow = remember { Animatable(0f) }
+    LaunchedEffect(todayEntry?.date) {
+        barGrow.snapTo(0f)
+        barGrow.animateTo(1f, spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessLow))
+    }
+    var selectedSlot by remember { mutableStateOf<Int?>(null) }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
             .graphicsLayer(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+        shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -113,20 +128,47 @@ fun DailyWalkingTimeChart(
             ) {
                 for (i in 0 until 12) {
                     val valMin = slots[i]
-                    val fraction = (valMin / maxSlotValue).coerceIn(0.05f, 1f)
+                    val stagger = ((barGrow.value * 1.3f) - i * 0.025f).coerceIn(0f, 1f)
+                    val targetFraction = (valMin / maxSlotValue).coerceIn(0.05f, 1f)
+                    val fraction = if (valMin > 0f) (targetFraction * stagger).coerceIn(0.05f, 1f) else 0.05f
+                    val isSelected = selectedSlot == i
+                    val barWidth by animateDpAsState(
+                        targetValue = if (isSelected) 18.dp else 12.dp,
+                        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow),
+                        label = "slot_w_$i"
+                    )
+                    val barColor by animateColorAsState(
+                        targetValue = when {
+                            isSelected -> MaterialTheme.colorScheme.tertiary
+                            valMin >= 1f -> primaryColor
+                            else -> primaryColor.copy(alpha = 0.3f)
+                        },
+                        label = "slot_c_$i"
+                    )
 
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxHeight(),
+                            .fillMaxHeight()
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) {
+                                HapticHelper.performButtonHaptic(context, haptic)
+                                selectedSlot = if (isSelected) null else i
+                            },
                         verticalArrangement = Arrangement.Bottom
                     ) {
                         if (valMin >= 1f) {
                             Text(
                                 text = "${valMin.toInt()}m",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 9.sp,
+                                    fontFeatureSettings = "tnum"
+                                ),
+                                color = if (isSelected) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 modifier = Modifier.padding(bottom = 2.dp)
                             )
                         }
@@ -134,7 +176,7 @@ fun DailyWalkingTimeChart(
                         Box(
                             modifier = Modifier
                                 .fillMaxHeight(0.8f)
-                                .width(12.dp)
+                                .width(barWidth)
                                 .clip(CircleShape)
                                 .background(trackColor),
                             contentAlignment = Alignment.BottomCenter
@@ -144,9 +186,7 @@ fun DailyWalkingTimeChart(
                                     .fillMaxHeight(fraction)
                                     .fillMaxWidth()
                                     .clip(CircleShape)
-                                    .background(
-                                        if (valMin >= 1f) primaryColor else primaryColor.copy(alpha = 0.3f)
-                                    )
+                                    .background(barColor)
                             )
                         }
                     }
@@ -183,10 +223,10 @@ fun DailyWalkingTimeChart(
 
 @Composable
 fun WeeklyWalkingTimeChart(weekEntries: List<StepEntry>) {
-    val context = LocalContext.current
-    val currentLocale = remember(context) {
-        val config = context.resources.configuration
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) config.locales[0] else @Suppress("DEPRECATION") config.locale
+    val barGrow = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        barGrow.snapTo(0f)
+        barGrow.animateTo(1f, spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessLow))
     }
 
     val totalMinutes = remember(weekEntries) { weekEntries.sumOf { (it.steps * 0.008).toInt() } }
@@ -201,8 +241,8 @@ fun WeeklyWalkingTimeChart(weekEntries: List<StepEntry>) {
             .fillMaxWidth()
             .padding(vertical = 8.dp)
             .graphicsLayer(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+        shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -250,7 +290,9 @@ fun WeeklyWalkingTimeChart(weekEntries: List<StepEntry>) {
             ) {
                 weekEntries.forEachIndexed { index, entry ->
                     val min = (entry.steps * 0.008).toInt()
-                    val fraction = (min.toFloat() / maxMinutes.toFloat()).coerceIn(0.05f, 1f)
+                    val stagger = ((barGrow.value * 1.25f) - index * 0.035f).coerceIn(0f, 1f)
+                    val targetFraction = (min.toFloat() / maxMinutes.toFloat()).coerceIn(0.05f, 1f)
+                    val fraction = if (min > 0) (targetFraction * stagger).coerceIn(0.05f, 1f) else 0.05f
 
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,

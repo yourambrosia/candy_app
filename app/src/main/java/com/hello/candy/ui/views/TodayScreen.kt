@@ -5,6 +5,10 @@
  */
 package com.hello.candy.ui.views
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
@@ -12,8 +16,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Redo
-import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Place
@@ -34,15 +36,19 @@ import androidx.compose.ui.unit.sp
 import com.hello.candy.R
 import com.hello.candy.data.LocationPoint
 import com.hello.candy.data.StepMetrics
-import com.hello.candy.ui.IndicatorStyle
 import com.hello.candy.ui.MainViewModel
 import com.hello.candy.ui.components.DailyWalkingTimeChart
 import com.hello.candy.ui.components.ExpressiveCircularProgress
+import com.hello.candy.ui.components.GoalConfettiBurst
 import com.hello.candy.ui.components.GoalDialog
 import com.hello.candy.ui.components.MetricChip
+import com.hello.candy.ui.components.MorphIconButton
+import com.hello.candy.ui.components.RingDesignSheet
+import com.hello.candy.ui.components.RollingStepCounter
 import com.hello.candy.ui.utils.HapticHelper
 import java.util.*
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun TodayScreen(
     viewModel: MainViewModel,
@@ -60,11 +66,12 @@ fun TodayScreen(
     val userHeightCm by viewModel.userHeightCm.collectAsState()
     val userWeightKg by viewModel.userWeightKg.collectAsState()
     var showGoalDialog by remember { mutableStateOf(false) }
-    val showDesignTool by viewModel.showDesignTool.collectAsState()
+    var showRingDesignSheet by remember { mutableStateOf(false) }
 
     val waveFreq by viewModel.waveFrequency.collectAsState()
     val waveAmp by viewModel.waveAmplitude.collectAsState()
     val waveRes by viewModel.waveResolution.collectAsState()
+    val ringStrokeWidth by viewModel.ringStrokeWidth.collectAsState()
     val indicatorStyle by viewModel.indicatorStyle.collectAsState()
 
     val pagerState = rememberPagerState(
@@ -90,7 +97,7 @@ fun TodayScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 8.dp)
+            .padding(horizontal = 24.dp)
     ) {
         HorizontalPager(
             state = pagerState,
@@ -100,100 +107,139 @@ fun TodayScreen(
             when (targetIdx) {
                 0 -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(top = 8.dp, bottom = 116.dp),
                     verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
                     item {
+                        val currentSteps = todayEntry?.steps ?: 0
+                        val currentGoal = (todayEntry?.goal ?: 6000).coerceAtLeast(1)
+                        var confettiBurstKey by remember { mutableIntStateOf(0) }
+                        var wasGoalMet by remember { mutableStateOf(currentSteps >= currentGoal) }
+
+                        LaunchedEffect(currentSteps >= currentGoal) {
+                            val nowMet = currentSteps >= currentGoal
+                            if (nowMet && !wasGoalMet) {
+                                confettiBurstKey++
+                            }
+                            wasGoalMet = nowMet
+                        }
+
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(320.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            ExpressiveCircularProgress(
-                                progress = { 
-                                    val actual = (todayEntry?.steps?.toFloat() ?: 0f) / (todayEntry?.goal ?: 6000).coerceAtLeast(1)
-                                    if (actual <= 0.015f) 0.015f else actual
-                                },
-                                modifier = Modifier.size(280.dp).graphicsLayer(),
-                                isWalking = isWalking,
-                                isPaused = isPaused,
-                                color = if (isPaused) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                                strokeWidth = 6.dp,
-                                amplitude = waveAmp.dp,
-                                frequency = waveFreq,
-                                resolution = waveRes,
-                                indicatorStyle = indicatorStyle
+                            Box(
+                                modifier = Modifier
+                                    .size(284.dp)
+                                    .combinedClickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        onLongClick = {
+                                            HapticHelper.performButtonHaptic(context, haptic)
+                                            showRingDesignSheet = true
+                                        },
+                                        onClick = {
+                                            if (currentSteps >= currentGoal) {
+                                                HapticHelper.performButtonHaptic(context, haptic)
+                                                confettiBurstKey++
+                                            }
+                                        }
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                ExpressiveCircularProgress(
+                                    progress = {
+                                        val actual = currentSteps.toFloat() / currentGoal
+                                        if (actual <= 0.015f) 0.015f else actual
+                                    },
+                                    modifier = Modifier.size(280.dp).graphicsLayer(),
+                                    isWalking = isWalking,
+                                    isPaused = isPaused,
+                                    color = if (isPaused) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    strokeWidth = ringStrokeWidth.dp,
+                                    amplitude = waveAmp.dp,
+                                    frequency = waveFreq,
+                                    resolution = waveRes,
+                                    indicatorStyle = indicatorStyle
+                                )
+
+                                // Centered Rolling Counter inside Circle (tap when goal met to replay confetti, long-press to customize ring)
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = stringResource(R.string.today),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Normal
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    RollingStepCounter(
+                                        value = currentSteps,
+                                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 68.sp),
+                                        fontWeight = FontWeight.Normal,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = stringResource(R.string.of_steps, todayEntry?.goal ?: 6000),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontWeight = FontWeight.Normal
+                                    )
+                                }
+                            }
+
+                            GoalConfettiBurst(
+                                burstKey = confettiBurstKey,
+                                modifier = Modifier.fillMaxSize()
                             )
 
-                            // Pause button at Top-Left
-                            FilledIconButton(
+                            // Morphing Pause / Play button at Top-Left (Cookie9Sided <-> Square)
+                            MorphIconButton(
+                                toggled = isPaused,
                                 onClick = {
                                     HapticHelper.performButtonHaptic(context, haptic)
                                     viewModel.togglePause()
                                 },
+                                icon = Icons.Default.Pause,
+                                toggledIcon = Icons.Default.PlayArrow,
+                                restingPolygon = MaterialShapes.Cookie9Sided,
+                                toggledPolygon = MaterialShapes.Square,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                toggledContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                toggledContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                size = 48.dp,
+                                iconSize = 24.dp,
+                                contentDescription = "Toggle Pause",
                                 modifier = Modifier
                                     .align(Alignment.TopStart)
-                                    .padding(start = 8.dp, top = 12.dp)
-                                    .size(44.dp),
-                                shape = CircleShape,
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                                    contentDescription = "Toggle Pause",
-                                    modifier = Modifier.size(24.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                                    .padding(start = 6.dp, top = 10.dp)
+                            )
 
-                            // Pencil / Edit Goal button at Top-Right
-                            FilledIconButton(
+                            // Morphing Edit Goal button at Top-Right (Sunny <-> Clover4Leaf)
+                            MorphIconButton(
+                                toggled = showGoalDialog,
                                 onClick = {
                                     HapticHelper.performButtonHaptic(context, haptic)
                                     showGoalDialog = true
                                 },
+                                icon = Icons.Default.Edit,
+                                restingPolygon = MaterialShapes.Sunny,
+                                toggledPolygon = MaterialShapes.Clover4Leaf,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                toggledContainerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                toggledContentColor = MaterialTheme.colorScheme.onPrimary,
+                                size = 48.dp,
+                                iconSize = 22.dp,
+                                contentDescription = "Edit Goal",
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
-                                    .padding(end = 8.dp, top = 12.dp)
-                                    .size(44.dp),
-                                shape = CircleShape,
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Edit,
-                                    contentDescription = "Edit Goal",
-                                    modifier = Modifier.size(22.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-
-                            // Centered Text inside Circle
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = stringResource(R.string.today),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Normal
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "${todayEntry?.steps ?: 0}",
-                                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 72.sp),
-                                    fontWeight = FontWeight.Normal
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = stringResource(R.string.of_steps, todayEntry?.goal ?: 6000),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontWeight = FontWeight.Normal
-                                )
-                            }
+                                    .padding(end = 6.dp, top = 10.dp)
+                            )
                         }
                     }
 
@@ -227,95 +273,6 @@ fun TodayScreen(
                         )
                     }
 
-                    if (showDesignTool) {
-                        item {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(24.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                            ) {
-                                Column(modifier = Modifier.padding(20.dp)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(stringResource(R.string.design_tool_label), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                                        Row {
-                                            IconButton(onClick = { viewModel.undo() }) {
-                                                Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo")
-                                            }
-                                            IconButton(onClick = { viewModel.redo() }) {
-                                                Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = "Redo")
-                                            }
-                                            TextButton(onClick = { viewModel.setShowDesignTool(false) }) {
-                                                Text(stringResource(R.string.done_label), fontWeight = FontWeight.Bold)
-                                            }
-                                        }
-                                    }
-                                    
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    Text(
-                                        text = stringResource(R.string.pointer_label),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        val chips = listOf(
-                                            IndicatorStyle.WAVY_THUMB to (stringResource(R.string.style_wavy)),
-                                            IndicatorStyle.STATIC_THUMB to (stringResource(R.string.style_static)),
-                                            IndicatorStyle.GAP to (stringResource(R.string.style_none))
-                                        )
-                                        chips.forEach { (style, labelText) ->
-                                            val isSelected = indicatorStyle == style
-                                            FilterChip(
-                                                selected = isSelected,
-                                                onClick = { viewModel.updateIndicatorStyle(style) },
-                                                label = {
-                                                    Text(
-                                                        text = labelText,
-                                                        maxLines = 1,
-                                                        textAlign = TextAlign.Center,
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
-                                                    )
-                                                },
-                                                modifier = Modifier.weight(1f)
-                                            )
-                                        }
-                                    }
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    
-                                    Text(stringResource(R.string.frequency_label, waveFreq.toInt()), style = MaterialTheme.typography.labelMedium)
-                                    Slider(
-                                        value = waveFreq, 
-                                        onValueChange = { viewModel.updateWaveFrequency(it) }, 
-                                        onValueChangeFinished = { viewModel.onValueChangeFinished() },
-                                        valueRange = 10f..50f
-                                    )
-                                    
-                                    Text(stringResource(R.string.amplitude_label, waveAmp.toInt()), style = MaterialTheme.typography.labelMedium)
-                                    Slider(
-                                        value = waveAmp, 
-                                        onValueChange = { viewModel.updateWaveAmplitude(it) }, 
-                                        onValueChangeFinished = { viewModel.onValueChangeFinished() },
-                                        valueRange = 2f..20f
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    item {
-                        Spacer(modifier = Modifier.height(24.dp))
-                    }
                 }
                 1 -> {
                     Box(modifier = Modifier.fillMaxSize().graphicsLayer()) {
@@ -349,6 +306,13 @@ fun TodayScreen(
                 if (testSteps != 0) viewModel.addStepsTest(testSteps)
                 showGoalDialog = false
             }
+        )
+    }
+
+    if (showRingDesignSheet) {
+        RingDesignSheet(
+            viewModel = viewModel,
+            onDismiss = { showRingDesignSheet = false }
         )
     }
 }

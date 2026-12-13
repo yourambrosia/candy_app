@@ -16,11 +16,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.graphics.shapes.Morph
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toPath
 import com.hello.candy.ui.IndicatorStyle
 import kotlin.math.cos
 import kotlin.math.sin
@@ -28,6 +34,7 @@ import kotlin.math.sin
 private const val DEG_TO_RAD = (Math.PI / 180.0).toFloat()
 private const val TWO_PI = (2.0 * Math.PI).toFloat()
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExpressiveCircularProgress(
     progress: () -> Float,
@@ -60,13 +67,29 @@ fun ExpressiveCircularProgress(
         label = "amplitudeAnimation"
     )
 
-    // Reusable Path to eliminate object allocation and GC churn on every animation frame
+    // Reusable Paths to eliminate object allocation and GC churn on every animation frame
     val wavePath = remember { Path() }
+    val unitFlowerPath = remember {
+        val raw = Path()
+        Morph(MaterialShapes.Sunny, MaterialShapes.Sunny).toPath(progress = 0f, path = raw)
+        val b = raw.getBounds()
+        val maxDim = maxOf(b.width, b.height, 0.001f)
+        val normMatrix = Matrix().apply {
+            scale(1f / maxDim, 1f / maxDim)
+        }
+        Path().apply {
+            addPath(raw)
+            transform(normMatrix)
+            val c = getBounds().center
+            translate(Offset(-c.x, -c.y))
+        }
+    }
 
     Canvas(modifier = modifier) {
-        val radius = size.minDimension / 2 - strokeWidth.toPx() / 2 - amplitude.toPx()
-        val currentCenter = size.center
         val strokeWidthPx = strokeWidth.toPx()
+        val tipMargin = (strokeWidthPx * 1.55f).coerceAtLeast(8.dp.toPx())
+        val radius = (size.minDimension / 2f - amplitude.toPx() - tipMargin).coerceAtLeast(16.dp.toPx())
+        val currentCenter = size.center
         val amplitudePx = animatedAmplitude.toPx()
         val currentProgress = progress().coerceIn(0f, 1f)
 
@@ -75,7 +98,7 @@ fun ExpressiveCircularProgress(
         val totalAngle = currentProgress * 360f
         val trackStartAngle = if (currentProgress > 0f) totalAngle + gapAngle - 90f else -90f + gapAngle
         val trackSweepAngle = if (currentProgress > 0f) 360f - totalAngle - 2 * gapAngle else 360f - 2 * gapAngle
-        
+
         if (trackSweepAngle > 0f) {
             drawArc(
                 color = trackColor,
@@ -104,6 +127,7 @@ fun ExpressiveCircularProgress(
                 wavePath.rewind()
                 val step = resolution.coerceAtLeast(1.0f)
                 var currentAngle = 0f
+                var lastDrawnAngle = 0f
                 while (currentAngle <= totalAngle) {
                     val angleRad = (currentAngle - 90f) * DEG_TO_RAD
                     val shift = sin(angleRad * frequency + phase) * amplitudePx
@@ -116,7 +140,14 @@ fun ExpressiveCircularProgress(
                     } else {
                         wavePath.lineTo(x, y)
                     }
+                    lastDrawnAngle = currentAngle
                     currentAngle += step
+                }
+                if (lastDrawnAngle < totalAngle) {
+                    val endRad = (totalAngle - 90f) * DEG_TO_RAD
+                    val shift = sin(endRad * frequency + phase) * amplitudePx
+                    val r = radius + shift
+                    wavePath.lineTo(currentCenter.x + r * cos(endRad), currentCenter.y + r * sin(endRad))
                 }
 
                 drawPath(
@@ -126,33 +157,47 @@ fun ExpressiveCircularProgress(
                 )
             }
 
-            // Draw the "thumb" capsule at the end
+            // Draw the leading-edge tip ornament (flower bead or radial capsule)
             if (indicatorStyle != IndicatorStyle.GAP) {
                 val endAngleRad = (totalAngle - 90f) * DEG_TO_RAD
-                
-                // Radius for the thumb: wavy or static
-                val finalThumbR = if (indicatorStyle == IndicatorStyle.WAVY_THUMB && amplitudePx > 0.5f) {
+                val followsWave = indicatorStyle == IndicatorStyle.WAVY_THUMB || indicatorStyle == IndicatorStyle.FLOWER_THUMB
+                val finalThumbR = if (followsWave && amplitudePx > 0.5f) {
                     val endShift = sin(endAngleRad * frequency + phase) * amplitudePx
                     radius + endShift
                 } else {
                     radius
                 }
-                
-                val thumbLengthPx = 16.dp.toPx()
+
                 val cosEnd = cos(endAngleRad)
                 val sinEnd = sin(endAngleRad)
-                val startThumbX = currentCenter.x + (finalThumbR - thumbLengthPx / 2) * cosEnd
-                val startThumbY = currentCenter.y + (finalThumbR - thumbLengthPx / 2) * sinEnd
-                val endThumbX = currentCenter.x + (finalThumbR + thumbLengthPx / 2) * cosEnd
-                val endThumbY = currentCenter.y + (finalThumbR + thumbLengthPx / 2) * sinEnd
 
-                drawLine(
-                    color = color,
-                    start = Offset(startThumbX, startThumbY),
-                    end = Offset(endThumbX, endThumbY),
-                    strokeWidth = strokeWidthPx * 1.5f,
-                    cap = StrokeCap.Round
-                )
+                if (indicatorStyle == IndicatorStyle.FLOWER_THUMB) {
+                    val tipX = currentCenter.x + finalThumbR * cosEnd
+                    val tipY = currentCenter.y + finalThumbR * sinEnd
+                    val flowerSize = (strokeWidthPx * 2.7f).coerceAtLeast(16.dp.toPx())
+                    val spinDeg = (phase / TWO_PI) * 360f + totalAngle
+                    withTransform({
+                        translate(tipX, tipY)
+                        rotate(degrees = spinDeg, pivot = Offset.Zero)
+                        scale(scaleX = flowerSize, scaleY = flowerSize, pivot = Offset.Zero)
+                    }) {
+                        drawPath(path = unitFlowerPath, color = color)
+                    }
+                } else {
+                    val thumbLengthPx = (strokeWidthPx * 2.5f).coerceAtLeast(16.dp.toPx())
+                    val startThumbX = currentCenter.x + (finalThumbR - thumbLengthPx / 2f) * cosEnd
+                    val startThumbY = currentCenter.y + (finalThumbR - thumbLengthPx / 2f) * sinEnd
+                    val endThumbX = currentCenter.x + (finalThumbR + thumbLengthPx / 2f) * cosEnd
+                    val endThumbY = currentCenter.y + (finalThumbR + thumbLengthPx / 2f) * sinEnd
+
+                    drawLine(
+                        color = color,
+                        start = Offset(startThumbX, startThumbY),
+                        end = Offset(endThumbX, endThumbY),
+                        strokeWidth = strokeWidthPx * 1.45f,
+                        cap = StrokeCap.Round
+                    )
+                }
             }
         }
     }

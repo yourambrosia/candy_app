@@ -87,6 +87,14 @@ class MainViewModel(
         viewModelScope.launch { themeSettings.setVibrationButtons(enabled) }
     }
 
+    fun setAllVibrationEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            themeSettings.setVibrationBottomBar(enabled)
+            themeSettings.setVibrationTopBar(enabled)
+            themeSettings.setVibrationButtons(enabled)
+        }
+    }
+
     val goalNotificationEnabled: StateFlow<Boolean> = themeSettings.goalNotificationFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), themeSettings.getInitialGoalNotification())
 
@@ -346,11 +354,14 @@ class MainViewModel(
     val isForcedWalking: State<Boolean> = _isForcedWalking
 
     // Wave Design Global State
-    private val _waveFrequency = MutableStateFlow(17f)
+    private val _waveFrequency = MutableStateFlow(themeSettings.getInitialWaveFrequency())
     val waveFrequency: StateFlow<Float> = _waveFrequency.asStateFlow()
 
-    private val _waveAmplitude = MutableStateFlow(4f)
+    private val _waveAmplitude = MutableStateFlow(themeSettings.getInitialWaveAmplitude())
     val waveAmplitude: StateFlow<Float> = _waveAmplitude.asStateFlow()
+
+    private val _ringStrokeWidth = MutableStateFlow(themeSettings.getInitialRingStrokeWidth())
+    val ringStrokeWidth: StateFlow<Float> = _ringStrokeWidth.asStateFlow()
 
     private val _waveResolution = MutableStateFlow(0.5f)
     val waveResolution: StateFlow<Float> = _waveResolution.asStateFlow()
@@ -383,6 +394,7 @@ class MainViewModel(
 
     fun onValueChangeFinished() {
         saveToHistory()
+        persistRingSliders()
     }
 
     fun undo() {
@@ -404,16 +416,74 @@ class MainViewModel(
         _waveAmplitude.value = settings.amp
         _waveResolution.value = settings.res
         _indicatorStyle.value = settings.style
+        persistRingSliders()
+        viewModelScope.launch { themeSettings.setIndicatorStyle(settings.style) }
     }
 
-    fun updateWaveFrequency(value: Float) { _waveFrequency.value = value }
-    fun updateWaveAmplitude(value: Float) { _waveAmplitude.value = value }
+    fun updateWaveFrequency(value: Float, persist: Boolean = false) {
+        val clamped = value.coerceIn(8f, 36f)
+        _waveFrequency.value = clamped
+        if (persist) {
+            viewModelScope.launch { themeSettings.setWaveFrequency(clamped) }
+        }
+    }
+
+    fun updateWaveAmplitude(value: Float, persist: Boolean = false) {
+        val clamped = value.coerceIn(0f, 14f)
+        _waveAmplitude.value = clamped
+        if (persist) {
+            viewModelScope.launch { themeSettings.setWaveAmplitude(clamped) }
+        }
+    }
+
+    fun updateRingStrokeWidth(value: Float, persist: Boolean = false) {
+        val clamped = value.coerceIn(4f, 14f)
+        _ringStrokeWidth.value = clamped
+        if (persist) {
+            viewModelScope.launch { themeSettings.setRingStrokeWidth(clamped) }
+        }
+    }
+
+    fun persistRingSliders() {
+        val freq = _waveFrequency.value
+        val amp = _waveAmplitude.value
+        val stroke = _ringStrokeWidth.value
+        viewModelScope.launch {
+            themeSettings.setWaveFrequency(freq)
+            themeSettings.setWaveAmplitude(amp)
+            themeSettings.setRingStrokeWidth(stroke)
+        }
+    }
+
     fun updateWaveResolution(value: Float) { _waveResolution.value = value }
+
     fun updateIndicatorStyle(value: IndicatorStyle) {
         _indicatorStyle.value = value
         saveToHistory()
         viewModelScope.launch { themeSettings.setIndicatorStyle(value) }
     }
+
+    fun applyRingPreset(amp: Float, freq: Float, stroke: Float, style: IndicatorStyle) {
+        val clampedAmp = amp.coerceIn(0f, 14f)
+        val clampedFreq = freq.coerceIn(8f, 36f)
+        val clampedStroke = stroke.coerceIn(4f, 14f)
+        _waveAmplitude.value = clampedAmp
+        _waveFrequency.value = clampedFreq
+        _ringStrokeWidth.value = clampedStroke
+        _indicatorStyle.value = style
+        saveToHistory()
+        viewModelScope.launch {
+            themeSettings.setWaveAmplitude(clampedAmp)
+            themeSettings.setWaveFrequency(clampedFreq)
+            themeSettings.setRingStrokeWidth(clampedStroke)
+            themeSettings.setIndicatorStyle(style)
+        }
+    }
+
+    fun resetRingDesign() {
+        applyRingPreset(amp = 5f, freq = 17f, stroke = 7f, style = IndicatorStyle.FLOWER_THUMB)
+    }
+
     fun setShowDesignTool(show: Boolean) { _showDesignTool.value = show }
 
     fun toggleForcedWalking() {

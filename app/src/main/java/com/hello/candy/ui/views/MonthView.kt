@@ -6,9 +6,19 @@
 package com.hello.candy.ui.views
 
 import android.os.Build
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -31,6 +41,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import com.hello.candy.ui.components.RollingStepCounter
 import com.hello.candy.ui.utils.HapticHelper
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +64,7 @@ private data class MonthInfo(
     val maxDays: Int
 )
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MonthView(
     history: List<StepEntry>,
@@ -151,6 +163,7 @@ fun MonthView(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 8.dp, bottom = 116.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
@@ -227,10 +240,11 @@ fun MonthView(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            Text(
-                text = String.format(Locale.US, "%,d", totalSteps),
+            RollingStepCounter(
+                value = totalSteps,
                 style = MaterialTheme.typography.displaySmall.copy(fontSize = 36.sp),
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                formatWithCommas = true
             )
         }
 
@@ -254,11 +268,31 @@ fun MonthView(
         }
 
         item {
+            val gridPop = remember { Animatable(1f) }
+            LaunchedEffect(monthOffset) {
+                gridPop.snapTo(0.92f)
+                gridPop.animateTo(1f, spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMediumLow))
+            }
+            val selectedDayShape = MaterialShapes.Cookie9Sided.toShape()
+            val infiniteTransition = rememberInfiniteTransition(label = "month_day_spin")
+            val selectedDaySpin by infiniteTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 18000, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "month_cookie_rot"
+            )
+
             // Calendar grid box — uses String dates for safe equality, no Calendar mutation
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .graphicsLayer(), // Caches calendar grid rendering to GPU hardware texture layer
+                    .graphicsLayer {
+                        scaleX = gridPop.value
+                        scaleY = gridPop.value
+                    },
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 val rowsCount = calendarDays.size / 7
@@ -279,7 +313,11 @@ fun MonthView(
                                     .clip(CircleShape)
                                     .then(
                                         if (dateStr != null) {
-                                            Modifier.clickable {
+                                            Modifier.clickable(
+                                                interactionSource = remember { MutableInteractionSource() },
+                                                indication = null
+                                            ) {
+                                                HapticHelper.performButtonHaptic(context, haptic)
                                                 selectedDateStr = if (isSelected) null else dateStr
                                             }
                                         } else Modifier
@@ -292,33 +330,32 @@ fun MonthView(
                                     val goal = entry?.goal ?: 6000
                                     val progress = (steps.toFloat() / goal.toFloat()).coerceIn(0f, 1f)
 
-                                    val trackColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                                    val progressColor = if (isSelected) Color.White else MaterialTheme.colorScheme.primary
-
                                     if (isSelected) {
                                         Box(
                                             modifier = Modifier
-                                                .size(36.dp)
-                                                .clip(CircleShape)
-                                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                                                .size(38.dp)
+                                                .graphicsLayer { rotationZ = selectedDaySpin }
+                                                .clip(selectedDayShape)
+                                                .background(MaterialTheme.colorScheme.primary)
                                         )
-                                    }
-
-                                    // Circular ring showing target level
-                                    Canvas(modifier = Modifier.size(34.dp)) {
-                                        drawCircle(
-                                            color = trackColor,
-                                            radius = size.minDimension / 2,
-                                            style = Stroke(width = if (isSelected) 3.dp.toPx() else 2.dp.toPx())
-                                        )
-                                        if (progress > 0) {
-                                            drawArc(
-                                                color = progressColor,
-                                                startAngle = -90f,
-                                                sweepAngle = progress * 360f,
-                                                useCenter = false,
-                                                style = Stroke(width = if (isSelected) 3.5.dp.toPx() else 3.dp.toPx(), cap = StrokeCap.Round)
+                                    } else {
+                                        val trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                        val progressColor = MaterialTheme.colorScheme.primary
+                                        Canvas(modifier = Modifier.size(34.dp)) {
+                                            drawCircle(
+                                                color = trackColor,
+                                                radius = size.minDimension / 2,
+                                                style = Stroke(width = 2.dp.toPx())
                                             )
+                                            if (progress > 0) {
+                                                drawArc(
+                                                    color = progressColor,
+                                                    startAngle = -90f,
+                                                    sweepAngle = progress * 360f,
+                                                    useCenter = false,
+                                                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                                                )
+                                            }
                                         }
                                     }
 
@@ -326,8 +363,8 @@ fun MonthView(
                                     Text(
                                         text = "$dayNum",
                                         fontWeight = FontWeight.Bold,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                     )
                                 } else {
                                     // Empty dot placeholder
@@ -410,15 +447,9 @@ fun MonthView(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        LinearProgressIndicator(
+                        LinearWavyProgressIndicator(
                             progress = { (selEntry.steps.toFloat() / selEntry.goal.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(8.dp)
-                                .clip(CircleShape),
-                            strokeCap = StrokeCap.Round,
-                            color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            modifier = Modifier.fillMaxWidth()
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))

@@ -6,9 +6,15 @@
 package com.hello.candy.ui.views
 
 import android.os.Build
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,9 +28,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,12 +41,15 @@ import com.hello.candy.data.StepEntry
 import com.hello.candy.data.StepMetrics
 import com.hello.candy.ui.components.DailyWalkingTimeChart
 import com.hello.candy.ui.components.MetricChip
+import com.hello.candy.ui.components.RollingStepCounter
 import com.hello.candy.ui.components.WeeklyWalkingTimeChart
+import com.hello.candy.ui.utils.HapticHelper
 import java.text.SimpleDateFormat
 import java.util.*
 
 val CapsuleShape = RoundedCornerShape(percent = 50)
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun WeekView(
     history: List<StepEntry>,
@@ -48,6 +58,7 @@ fun WeekView(
     weightKg: Int = StepMetrics.DEFAULT_WEIGHT_KG
 ) {
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val currentLocale = remember(context) {
         val config = context.resources.configuration
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) config.locales[0] else @Suppress("DEPRECATION") config.locale
@@ -106,6 +117,7 @@ fun WeekView(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 8.dp, bottom = 116.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         item {
@@ -143,19 +155,27 @@ fun WeekView(
             } else {
                 Text(dateRangeStr, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(
-                text = String.format(Locale.US, "%,d", if (selectedDayIndex != null) (activeEntry?.steps ?: 0) else totalSteps),
+            RollingStepCounter(
+                value = if (selectedDayIndex != null) (activeEntry?.steps ?: 0) else totalSteps,
                 style = MaterialTheme.typography.displaySmall.copy(fontSize = 36.sp),
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                formatWithCommas = true
             )
         }
 
         item {
+            val barGrow = remember { Animatable(0f) }
+            LaunchedEffect(weekDates) {
+                barGrow.snapTo(0f)
+                barGrow.animateTo(1f, spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessLow))
+            }
+            val goalStarShape = MaterialShapes.Sunny.toShape()
+
             // 7 vertical pills chart
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
+                    .height(210.dp)
                     .padding(vertical = 8.dp)
                     .graphicsLayer(), // Caches rendering to a hardware texture layer on GPU
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -163,31 +183,60 @@ fun WeekView(
             ) {
                 val weekLabels = stringResource(R.string.week_labels).split(",")
                 weekEntries.forEachIndexed { index, entry ->
-                    val progress = (entry.steps.toFloat() / entry.goal.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+                    val targetProgress = (entry.steps.toFloat() / entry.goal.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+                    val stagger = ((barGrow.value * 1.25f) - index * 0.035f).coerceIn(0f, 1f)
+                    val progress = (targetProgress * stagger).coerceIn(0f, 1f)
                     val isSelected = selectedDayIndex == index
+                    val goalMet = entry.goal > 0 && entry.steps >= entry.goal
+
+                    val barWidth by animateDpAsState(
+                        targetValue = if (isSelected) 26.dp else 18.dp,
+                        animationSpec = spring(dampingRatio = 0.52f, stiffness = Spring.StiffnessMediumLow),
+                        label = "week_bar_w_$index"
+                    )
+                    val colBgColor by animateColorAsState(
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else Color.Transparent,
+                        label = "week_col_bg_$index"
+                    )
 
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(colBgColor)
                             .then(
                                 if (isSelected) {
-                                    Modifier
-                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
-                                        .border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp))
+                                    Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
                                 } else Modifier
                             )
-                            .clickable {
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) {
+                                HapticHelper.performButtonHaptic(context, haptic)
                                 selectedDayIndex = if (selectedDayIndex == index) null else index
                             }
                             .padding(vertical = 6.dp)
                     ) {
+                        if (goalMet) {
+                            Box(
+                                modifier = Modifier
+                                    .size(14.dp)
+                                    .clip(goalStarShape)
+                                    .background(if (isSelected) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary)
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
+                        }
+
                         // Steps label above active bars
                         if (entry.steps > 0) {
                             Text(
                                 text = if (entry.steps >= 1000) String.format(Locale.US, "%.1fk", entry.steps / 1000f) else "${entry.steps}",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 9.sp,
+                                    fontFeatureSettings = "tnum"
+                                ),
                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 2.dp),
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
@@ -203,12 +252,12 @@ fun WeekView(
                         // Vertical Progress Bar
                         Box(
                             modifier = Modifier
-                                .fillMaxHeight(0.78f)
-                                .width(18.dp)
+                                .fillMaxHeight(0.75f)
+                                .width(barWidth)
                                 .clip(CapsuleShape)
                                 .background(
                                     if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
                                 ),
                             contentAlignment = Alignment.BottomCenter
                         ) {
@@ -218,7 +267,7 @@ fun WeekView(
                                         .fillMaxHeight(progress)
                                         .fillMaxWidth()
                                         .clip(CapsuleShape)
-                                        .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
+                                        .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.75f))
                                 )
                             }
                         }

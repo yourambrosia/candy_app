@@ -151,6 +151,7 @@ fun OnboardingScreen(viewModel: MainViewModel) {
     val waveFreq by viewModel.waveFrequency.collectAsState()
     val waveAmp by viewModel.waveAmplitude.collectAsState()
     val waveRes by viewModel.waveResolution.collectAsState()
+    val ringStrokeWidth by viewModel.ringStrokeWidth.collectAsState()
     val indicatorStyle by viewModel.indicatorStyle.collectAsState()
 
     // Wizard-local choices applied together on completion
@@ -334,7 +335,7 @@ fun OnboardingScreen(viewModel: MainViewModel) {
                                         modifier = Modifier.size(200.dp),
                                         color = MaterialTheme.colorScheme.primary,
                                         trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                                        strokeWidth = 6.dp,
+                                        strokeWidth = ringStrokeWidth.dp,
                                         amplitude = waveAmp.dp,
                                         frequency = waveFreq,
                                         resolution = waveRes,
@@ -345,6 +346,7 @@ fun OnboardingScreen(viewModel: MainViewModel) {
                                 Spacer(modifier = Modifier.height(24.dp))
 
                                 val styleOptions = listOf(
+                                    IndicatorStyle.FLOWER_THUMB to stringResource(R.string.style_flower),
                                     IndicatorStyle.WAVY_THUMB to stringResource(R.string.style_wavy),
                                     IndicatorStyle.STATIC_THUMB to stringResource(R.string.style_static),
                                     IndicatorStyle.GAP to stringResource(R.string.style_none)

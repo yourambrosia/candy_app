@@ -5,7 +5,18 @@
  */
 package com.hello.candy.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.res.stringResource
 import com.hello.candy.R
 import androidx.compose.foundation.layout.*
@@ -23,12 +34,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.graphics.shapes.RoundedPolygon
 import com.hello.candy.data.StepEntry
+import com.hello.candy.ui.utils.HapticHelper
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -40,7 +56,8 @@ data class Achievement(
     val currentProgress: Int,
     val maxProgress: Int,
     val progressLabel: String,
-    val icon: ImageVector
+    val icon: ImageVector,
+    val polygon: RoundedPolygon
 )
 
 fun calculateMax10kStreak(history: List<StepEntry>): Int {
@@ -90,6 +107,7 @@ fun calculateMax10kStreak(history: List<StepEntry>): Int {
     return maxStreak
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AchievementsScreen(viewModel: MainViewModel) {
     val history by viewModel.history.collectAsState()
@@ -120,7 +138,8 @@ fun AchievementsScreen(viewModel: MainViewModel) {
                 } else {
                     context.getString(R.string.ach_record_progress, String.format(Locale.US, "%,d", allTimeRecordSteps), "10 000")
                 },
-                icon = Icons.AutoMirrored.Filled.DirectionsWalk
+                icon = Icons.AutoMirrored.Filled.DirectionsWalk,
+                polygon = MaterialShapes.Sunny
             ),
             Achievement(
                 id = "daily_20k",
@@ -134,7 +153,8 @@ fun AchievementsScreen(viewModel: MainViewModel) {
                 } else {
                     context.getString(R.string.ach_record_progress, String.format(Locale.US, "%,d", allTimeRecordSteps), "20 000")
                 },
-                icon = Icons.AutoMirrored.Filled.DirectionsWalk
+                icon = Icons.AutoMirrored.Filled.DirectionsWalk,
+                polygon = MaterialShapes.Cookie9Sided
             ),
             Achievement(
                 id = "daily_30k",
@@ -148,7 +168,8 @@ fun AchievementsScreen(viewModel: MainViewModel) {
                 } else {
                     context.getString(R.string.ach_record_progress, String.format(Locale.US, "%,d", allTimeRecordSteps), "30 000")
                 },
-                icon = Icons.AutoMirrored.Filled.DirectionsRun
+                icon = Icons.AutoMirrored.Filled.DirectionsRun,
+                polygon = MaterialShapes.Clover8Leaf
             ),
             Achievement(
                 id = "daily_40k",
@@ -162,7 +183,8 @@ fun AchievementsScreen(viewModel: MainViewModel) {
                 } else {
                     context.getString(R.string.ach_record_progress, String.format(Locale.US, "%,d", allTimeRecordSteps), "40 000")
                 },
-                icon = Icons.Default.Star
+                icon = Icons.Default.Star,
+                polygon = MaterialShapes.Gem
             ),
             Achievement(
                 id = "daily_50k",
@@ -176,7 +198,8 @@ fun AchievementsScreen(viewModel: MainViewModel) {
                 } else {
                     context.getString(R.string.ach_record_progress, String.format(Locale.US, "%,d", allTimeRecordSteps), "50 000")
                 },
-                icon = Icons.Default.EmojiEvents
+                icon = Icons.Default.EmojiEvents,
+                polygon = MaterialShapes.SoftBurst
             ),
             Achievement(
                 id = "streak_10k_7d",
@@ -190,7 +213,8 @@ fun AchievementsScreen(viewModel: MainViewModel) {
                 } else {
                     context.getString(R.string.ach_streak_progress, maxStreak10k)
                 },
-                icon = Icons.Default.DateRange
+                icon = Icons.Default.DateRange,
+                polygon = MaterialShapes.Flower
             )
         )
     }
@@ -202,19 +226,28 @@ fun AchievementsScreen(viewModel: MainViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 24.dp),
-        contentPadding = PaddingValues(vertical = 12.dp),
+        contentPadding = PaddingValues(top = 12.dp, bottom = 116.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
 
 
         item {
-            // Trophies Progress Card
-            Card(
+            val infiniteTransition = rememberInfiniteTransition(label = "hero_trophy_spin")
+            val heroSpin by infiniteTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 30000, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "hero_badge_rot"
+            )
+            val heroShape = MaterialShapes.Cookie12Sided.toShape()
+
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                )
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Row(
@@ -222,28 +255,45 @@ fun AchievementsScreen(viewModel: MainViewModel) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = stringResource(R.string.ach_unlocked_trophies),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "$unlockedCount / $totalCount",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(52.dp)
+                                    .graphicsLayer { rotationZ = heroSpin }
+                                    .clip(heroShape)
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.EmojiEvents,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier
+                                        .size(26.dp)
+                                        .graphicsLayer { rotationZ = -heroSpin }
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.ach_unlocked_trophies),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "$unlockedCount / $totalCount",
+                                    style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LinearProgressIndicator(
+                    Spacer(modifier = Modifier.height(14.dp))
+                    LinearWavyProgressIndicator(
                         progress = { (unlockedCount.toFloat() / totalCount.toFloat()).coerceIn(0f, 1f) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(CircleShape),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
@@ -255,44 +305,121 @@ fun AchievementsScreen(viewModel: MainViewModel) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AchievementCard(achievement: Achievement) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+
     val isUnlocked = achievement.isUnlocked
     val progressFraction = (achievement.currentProgress.toFloat() / achievement.maxProgress.toFloat()).coerceIn(0f, 1f)
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isUnlocked) {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
-            }
+    val cardScale = remember { Animatable(1f) }
+    val medalJump = remember { Animatable(0f) }
+    val medalSpin = remember { Animatable(0f) }
+
+    val infiniteTransition = rememberInfiniteTransition(label = "medal_idle_${achievement.id}")
+    val idleSpin by if (isUnlocked) {
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 22000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "medal_spin_${achievement.id}"
         )
+    } else {
+        remember { mutableFloatStateOf(0f) }
+    }
+
+    val medalShape = achievement.polygon.toShape()
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = cardScale.value
+                scaleY = cardScale.value
+            }
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) {
+                HapticHelper.performButtonHaptic(context, haptic)
+                scope.launch {
+                    cardScale.snapTo(0.96f)
+                    cardScale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
+                }
+                scope.launch {
+                    medalJump.snapTo(-8f)
+                    medalJump.animateTo(0f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium))
+                }
+                scope.launch {
+                    medalSpin.animateTo(
+                        medalSpin.value + 72f,
+                        spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow)
+                    )
+                }
+            },
+        shape = RoundedCornerShape(24.dp),
+        color = if (isUnlocked) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        }
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(18.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Icon Box (shows Checkmark when unlocked, Lock when locked)
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (isUnlocked) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)
-                        ),
+                        .size(56.dp)
+                        .graphicsLayer { translationY = medalJump.value.dp.toPx() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = if (isUnlocked) Icons.Default.Check else Icons.Default.Lock,
-                        contentDescription = null,
-                        tint = if (isUnlocked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
-                        modifier = Modifier.size(24.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(54.dp)
+                            .graphicsLayer { rotationZ = idleSpin + medalSpin.value }
+                            .clip(medalShape)
+                            .background(
+                                if (isUnlocked) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.surfaceContainerHighest
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (isUnlocked) achievement.icon else Icons.Default.Lock,
+                            contentDescription = null,
+                            tint = if (isUnlocked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+                            modifier = Modifier
+                                .size(25.dp)
+                                .graphicsLayer { rotationZ = -(idleSpin + medalSpin.value) }
+                        )
+                    }
+
+                    if (isUnlocked) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(20.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.tertiaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.size(12.dp)
+                            )
+                        }
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(14.dp))
@@ -310,14 +437,13 @@ fun AchievementCard(achievement: Achievement) {
                     Text(
                         text = achievement.description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
-            // Progress bar & label
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -331,21 +457,19 @@ fun AchievementCard(achievement: Achievement) {
                 )
                 Text(
                     text = "${(progressFraction * 100).toInt()}%",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp,
+                        fontFeatureSettings = "tnum"
+                    ),
                     color = MaterialTheme.colorScheme.outline
                 )
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            LinearProgressIndicator(
+            LinearWavyProgressIndicator(
                 progress = { progressFraction },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(CircleShape),
-                color = if (isUnlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
