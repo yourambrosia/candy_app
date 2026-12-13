@@ -1,32 +1,35 @@
-# AGENTS.md — Xtal (`xtal_app`)
+# AGENTS.md — Candy (`candy_app`)
 
 ## Что за проект
-**Xtal** (`com.hello.candy`) — Android-приложение трекера шагов, маршрутов/локаций и активности с виджетами рабочего стола, статистикой по дням/неделям/месяцам, системой достижений и интеграцией с Health Connect и картами OpenStreetMap.
+**Candy** (`com.hello.candy`) — полностью офлайн Android-трекер шагов в стиле Android 16 Material 3 Expressive: живые анимации фигур и пружин, настраиваемое кольцо прогресса, статистика по дням (с почасовой активностью), неделям и месяцам (с перелистыванием за год), система достижений, виджеты рабочего стола и экспорт/импорт резервных копий JSON. Разрешения на интернет удалены — все данные хранятся локально на устройстве.
 
 ## Стек
-- **Язык / SDK:** Kotlin (JVM 17), `minSdk 26`, `compileSdk 35`.
-- **UI и виджеты:** Jetpack Compose + Material 3, Navigation Compose, **Jetpack Glance** (`StepWidget`, `CircularStepWidget`, `WeeklyStepWidget`).
-- **Данные:** Room (`StepDatabase`, `StepDao`, `LocationDao`, схемы в `app/schemas`), DataStore Preferences.
-- **Сенсоры, карты и здоровье:** `StepTrackerService`, `LocationTrackingService` (`play-services-location`), `HealthConnectManager` (`androidx.health.connect`), карты `osmdroid-android` (без платных ключей Google Maps).
-- **Размер кодовой базы:** ~7.4 тыс. строк Kotlin (~40 модульных файлов).
+- **Язык / SDK:** Kotlin (JVM 17), `minSdk 26`, `compileSdk 35`, `targetSdk 35`.
+- **UI и виджеты:** Jetpack Compose + Material 3 (`1.5.0-alpha01`, `MotionScheme.expressive()`, `MaterialShapes`, `LinearWavyProgressIndicator`), Navigation Compose, **Jetpack Glance** (`StepWidget`, `CircularStepWidget`, `WeeklyStepWidget`).
+- **Данные:** Room (`StepDatabase` v3, `StepDao`, схемы в `app/schemas`), DataStore Preferences (`ThemeSettings` + быстрый кэш `settings_fast`).
+- **Сенсоры и уведомления:** `StepTrackerService` (встроенный аппаратный датчик шагов `TYPE_STEP_COUNTER`), `GoalNotificationHelper` (поздравление с дневной целью).
 
 ## Как запустить и протестировать
-- **Сборка APK (Windows / macOS):**
+- **Сборка Debug APK:**
   ```bash
-  # Windows:
-  gradlew.bat assembleDebug
-  # macOS/Linux:
   ./gradlew assembleDebug
+  ```
+- **Сборка Release APK:**
+  ```bash
+  ./gradlew assembleRelease
   ```
 - **Unit-тесты:**
   ```bash
-  gradlew.bat testDebugUnitTest
+  ./gradlew testDebugUnitTest
   ```
-- Открывается напрямую в **Android Studio** на Windows.
 
-## Что уже сделано
-- Полноценный главный экран со статистикой (`TodayScreen`, `WeekView`, `MonthView`, `ReportScreen`, `AchievementsScreen`, `SettingsScreen`).
-- 3 типа виджетов на рабочий стол (Glance), фоновые сервисы шагомера и геолокации, карта маршрутов на OSMDroid, синхронизация с Health Connect.
+## Основные экраны и компоненты
+- `MainScreen.kt`: верхняя панель (`PeriodToggleGroup` с поддержкой нажатий и проведения пальцем как на iOS) и плавающая нижняя панель (`FloatingBottomBar` с прозрачным фоном, пружинной анимацией и шаговым наклоном иконок).
+- `TodayScreen.kt` / `WeekView.kt` / `MonthView.kt`: статистика за день, неделю и месяц с почасовыми графиками (`WalkingCharts.kt`) и перелистыванием по месяцам.
+- `RingDesignSheet.kt` / `ExpressiveCircularProgress.kt`: студия кастомизации кольца шагов (пресеты, наконечник в виде вращающегося цветка, амплитуда, частота и толщина волны).
+- `OnboardingScreen.kt` / `SetupShapes.kt`: мастер первой настройки в стиле Google Pixel с физикой прыгающих фигур, выбором оформления, шагов, параметров тела и стиля кольца.
+- `AchievementsScreen.kt` и `SettingsScreen.kt`: трофеи с пружинной анимацией прыжка и сгруппированные настройки в стиле Android 16.
 
-## Что осталось
-- Покрытие бизнес-логики (`MainViewModel`, `StepRepository`, `HealthConnectManager`) реальными unit-тестами (сейчас в `test/` только шаблон `ExampleUnitTest`).
+## Что можно развивать дальше
+- Покрытие бизнес-логики (`MainViewModel`, `StepRepository`, `StepMetrics`) unit-тестами.
+- Возвращение опциональной синхронизации Health Connect, когда понадобится перенос истории из сторонних приложений.

@@ -265,4 +265,11 @@
     <string name="onboarding_feat_privacy_text">Без интернета и аккаунтов. Данные только на телефоне, резервную копию можно сделать в настройках.</string>
     <string name="onboarding_ring_title">Стиль кольца</string>
     <string name="onboarding_ring_subtitle">Выберите, как будет выглядеть кольцо прогресса</string>
+
+    <!-- About -->
+    <string name="about_header">О приложении</string>
+    <string name="about_version_title">Candy v%1$s</string>
+    <string name="about_version_subtitle">100% офлайн • Без доступа в интернет</string>
+    <string name="about_github_title">Исходный код на GitHub</string>
+    <string name="about_github_subtitle">github.com/yourambrosia/candy_app</string>
 </resources>

@@ -37,3 +37,4 @@ dist/
 *.cer
 *.der
 *.pem
+keystore.properties

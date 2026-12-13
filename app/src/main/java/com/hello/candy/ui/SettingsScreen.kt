@@ -5,6 +5,8 @@
  */
 package com.hello.candy.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
+import com.hello.candy.BuildConfig
 import com.hello.candy.R
 import com.hello.candy.data.AppLanguage
 import com.hello.candy.data.AppTheme
@@ -316,6 +319,43 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     badgePolygon = MaterialShapes.Sunny,
                     badgeColor = MaterialTheme.colorScheme.primaryContainer,
                     badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                SettingsSectionHeader(stringResource(R.string.about_header))
+            }
+
+            item {
+                SettingsClickableItem(
+                    title = stringResource(R.string.about_version_title, BuildConfig.VERSION_NAME),
+                    subtitle = stringResource(R.string.about_version_subtitle),
+                    icon = Icons.Default.Info,
+                    onClick = {},
+                    shape = expressiveGroupShape(0, 2),
+                    badgePolygon = MaterialShapes.Cookie9Sided,
+                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+
+            item {
+                SettingsClickableItem(
+                    title = stringResource(R.string.about_github_title),
+                    subtitle = stringResource(R.string.about_github_subtitle),
+                    icon = Icons.Default.Code,
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/yourambrosia/candy_app"))
+                            )
+                        }
+                    },
+                    shape = expressiveGroupShape(1, 2),
+                    badgePolygon = MaterialShapes.Clover4Leaf,
+                    badgeColor = MaterialTheme.colorScheme.secondaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
         }

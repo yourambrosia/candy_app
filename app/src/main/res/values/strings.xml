@@ -265,4 +265,11 @@
     <string name="onboarding_feat_privacy_text">No internet, no accounts. Data stays on your phone; make a backup in Settings.</string>
     <string name="onboarding_ring_title">Ring style</string>
     <string name="onboarding_ring_subtitle">Choose how the progress ring looks</string>
+
+    <!-- About -->
+    <string name="about_header">About</string>
+    <string name="about_version_title">Candy v%1$s</string>
+    <string name="about_version_subtitle">100% offline • Zero internet access</string>
+    <string name="about_github_title">Source Code on GitHub</string>
+    <string name="about_github_subtitle">github.com/yourambrosia/candy_app</string>
 </resources>
