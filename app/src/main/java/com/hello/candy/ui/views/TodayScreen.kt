@@ -8,6 +8,7 @@ package com.hello.candy.ui.views
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -79,37 +80,56 @@ fun TodayScreen(
         pageCount = { 3 }
     )
 
-    // Synchronize pager when the period toggle in top bar is clicked
+    var targetProgrammaticPage by remember { mutableStateOf<Int?>(null) }
+    var isUserDragging by remember { mutableStateOf(false) }
+    val currentPeriodIdx by rememberUpdatedState(selectedPeriodIdx)
+    val currentOnPeriodSelected by rememberUpdatedState(onPeriodSelected)
+
+    LaunchedEffect(pagerState.interactionSource) {
+        pagerState.interactionSource.interactions.collect { interaction ->
+            when (interaction) {
+                is DragInteraction.Start -> isUserDragging = true
+                is DragInteraction.Stop, is DragInteraction.Cancel -> isUserDragging = false
+            }
+        }
+    }
+
+    // Synchronize pager when the period toggle in top bar is clicked or dragged
     LaunchedEffect(selectedPeriodIdx) {
         if (pagerState.currentPage != selectedPeriodIdx) {
-            pagerState.animateScrollToPage(selectedPeriodIdx)
+            targetProgrammaticPage = selectedPeriodIdx
+            try {
+                pagerState.animateScrollToPage(selectedPeriodIdx)
+            } finally {
+                if (targetProgrammaticPage == selectedPeriodIdx) {
+                    targetProgrammaticPage = null
+                }
+            }
         }
     }
 
-    // Synchronize top bar period toggle when user swipes horizontally
-    LaunchedEffect(pagerState.currentPage) {
-        if (selectedPeriodIdx != pagerState.currentPage) {
-            HapticHelper.performTopBarHaptic(context, haptic)
-            onPeriodSelected(pagerState.currentPage)
-        }
+    // Synchronize top bar immediately when user releases swipe finger (not while holding halfway)
+    LaunchedEffect(pagerState) {
+        snapshotFlow { Triple(isUserDragging, pagerState.targetPage, targetProgrammaticPage) }
+            .collect { (dragging, target, progTarget) ->
+                if (!dragging && progTarget == null && currentPeriodIdx != target) {
+                    HapticHelper.performTopBarHaptic(context, haptic)
+                    currentOnPeriodSelected(target)
+                }
+            }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp)
-    ) {
-        HorizontalPager(
-            state = pagerState,
-            beyondViewportPageCount = 1,
-            modifier = Modifier.fillMaxSize()
-        ) { targetIdx ->
-            when (targetIdx) {
-                0 -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(top = 8.dp, bottom = 116.dp),
-                    verticalArrangement = Arrangement.spacedBy(24.dp)
-                ) {
+    HorizontalPager(
+        state = pagerState,
+        beyondViewportPageCount = 1,
+        modifier = Modifier.fillMaxSize()
+    ) { targetIdx ->
+        when (targetIdx) {
+            0 -> LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 116.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
                     item {
                         val currentSteps = todayEntry?.steps ?: 0
                         val currentGoal = (todayEntry?.goal ?: 6000).coerceAtLeast(1)
@@ -284,14 +304,13 @@ fun TodayScreen(
                         )
                     }
                 }
-                2 -> {
-                    Box(modifier = Modifier.fillMaxSize().graphicsLayer()) {
-                        MonthView(
-                            history = history,
-                            heightCm = userHeightCm,
-                            weightKg = userWeightKg
-                        )
-                    }
+            2 -> {
+                Box(modifier = Modifier.fillMaxSize().graphicsLayer()) {
+                    MonthView(
+                        history = history,
+                        heightCm = userHeightCm,
+                        weightKg = userWeightKg
+                    )
                 }
             }
         }
