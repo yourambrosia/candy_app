@@ -14,8 +14,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,12 +39,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hello.candy.ui.utils.HapticHelper
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 data class TabItem(val title: String, val icon: ImageVector)
 
@@ -102,10 +107,72 @@ fun FloatingBottomBar(
             tonalElevation = 6.dp,
             shadowElevation = 8.dp
         ) {
+            val itemLefts = remember(tabs.size) { FloatArray(tabs.size) }
+            val itemRights = remember(tabs.size) { FloatArray(tabs.size) }
+            val pressScales = remember(tabs.size) { List(tabs.size) { Animatable(1f) } }
+            val tiltCycle = remember { intArrayOf(0, 1, 2, 1, 0, -1, -2, -1) }
+            val tiltPhases = remember(tabs.size) { MutableList(tabs.size) { mutableIntStateOf(0) } }
+            val currentSelectedTab by rememberUpdatedState(selectedTab)
+            val currentOnTabSelected by rememberUpdatedState(onTabSelected)
+
+            fun hitTabIndex(x: Float): Int? {
+                for (i in tabs.indices) {
+                    if (x >= itemLefts[i] && x <= itemRights[i]) return i
+                }
+                var bestIdx: Int? = null
+                var bestDist = Float.MAX_VALUE
+                for (i in tabs.indices) {
+                    if (itemRights[i] > itemLefts[i]) {
+                        val d = abs(x - (itemLefts[i] + itemRights[i]) * 0.5f)
+                        if (d < bestDist) {
+                            bestDist = d
+                            bestIdx = i
+                        }
+                    }
+                }
+                return bestIdx
+            }
+
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+                    .pointerInput(tabs.size) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            var moved = false
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) {
+                                    if (!moved) {
+                                        val tapped = hitTabIndex(change.position.x)
+                                        if (tapped != null) {
+                                            HapticHelper.performBottomBarHaptic(context, haptic)
+                                            scope.launch {
+                                                pressScales[tapped].snapTo(0.90f)
+                                                pressScales[tapped].animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
+                                            }
+                                            tiltPhases[tapped].intValue = (tiltPhases[tapped].intValue + 1) % tiltCycle.size
+                                            currentOnTabSelected(tapped)
+                                        }
+                                    }
+                                    break
+                                }
+                                if (abs(change.position.x - down.position.x) > viewConfiguration.touchSlop * 0.6f) {
+                                    moved = true
+                                    change.consume()
+                                }
+                                if (moved) {
+                                    val hovered = hitTabIndex(change.position.x)
+                                    if (hovered != null && hovered != currentSelectedTab) {
+                                        HapticHelper.performBottomBarHaptic(context, haptic)
+                                        currentOnTabSelected(hovered)
+                                    }
+                                }
+                            }
+                        }
+                    },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
@@ -128,11 +195,10 @@ fun FloatingBottomBar(
                     )
 
                     val badgeJump = remember { Animatable(0f) }
-                    val pressScale = remember { Animatable(1f) }
-                    val tiltCycle = remember { intArrayOf(0, 1, 2, 1, 0, -1, -2, -1) }
-                    var tiltPhase by remember { mutableIntStateOf(0) }
+                    val pressScale = pressScales[index]
+                    var tiltPhase by tiltPhases[index]
                     val tiltAngle by animateFloatAsState(
-                        targetValue = tiltCycle[tiltPhase] * 15f,
+                        targetValue = tiltCycle[tiltPhase] * 22.5f,
                         animationSpec = spring(dampingRatio = 0.48f, stiffness = Spring.StiffnessMedium),
                         label = "tabTilt_$index"
                     )
@@ -149,24 +215,17 @@ fun FloatingBottomBar(
 
                     Box(
                         modifier = Modifier
+                            .onGloballyPositioned { coords ->
+                                val pos = coords.positionInParent()
+                                itemLefts[index] = pos.x
+                                itemRights[index] = pos.x + coords.size.width
+                            }
                             .graphicsLayer {
                                 scaleX = pressScale.value
                                 scaleY = pressScale.value
                             }
                             .clip(CircleShape)
                             .background(animatedBgColor)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) {
-                                HapticHelper.performBottomBarHaptic(context, haptic)
-                                scope.launch {
-                                    pressScale.snapTo(0.90f)
-                                    pressScale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
-                                }
-                                tiltPhase = (tiltPhase + 1) % tiltCycle.size
-                                onTabSelected(index)
-                            }
                             .padding(horizontal = horizontalPad, vertical = 9.dp),
                         contentAlignment = Alignment.Center
                     ) {

@@ -139,7 +139,7 @@ fun DailyWalkingTimeChart(
                     )
                     val barColor by animateColorAsState(
                         targetValue = when {
-                            isSelected -> MaterialTheme.colorScheme.tertiary
+                            isSelected -> MaterialTheme.colorScheme.secondary
                             valMin >= 1f -> primaryColor
                             else -> primaryColor.copy(alpha = 0.3f)
                         },
@@ -167,7 +167,7 @@ fun DailyWalkingTimeChart(
                                     fontSize = 9.sp,
                                     fontFeatureSettings = "tnum"
                                 ),
-                                color = if (isSelected) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                                color = if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 modifier = Modifier.padding(bottom = 2.dp)
                             )

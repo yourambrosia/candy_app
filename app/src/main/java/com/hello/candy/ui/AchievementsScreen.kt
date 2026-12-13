@@ -6,6 +6,7 @@
 package com.hello.candy.ui
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -199,7 +200,7 @@ fun AchievementsScreen(viewModel: MainViewModel) {
                     context.getString(R.string.ach_record_progress, String.format(Locale.US, "%,d", allTimeRecordSteps), "50 000")
                 },
                 icon = Icons.Default.EmojiEvents,
-                polygon = MaterialShapes.SoftBurst
+                polygon = MaterialShapes.Cookie6Sided
             ),
             Achievement(
                 id = "streak_10k_7d",
@@ -214,7 +215,7 @@ fun AchievementsScreen(viewModel: MainViewModel) {
                     context.getString(R.string.ach_streak_progress, maxStreak10k)
                 },
                 icon = Icons.Default.DateRange,
-                polygon = MaterialShapes.Flower
+                polygon = MaterialShapes.Clover4Leaf
             )
         )
     }
@@ -242,10 +243,32 @@ fun AchievementsScreen(viewModel: MainViewModel) {
                 ),
                 label = "hero_badge_rot"
             )
-            val heroShape = MaterialShapes.Cookie12Sided.toShape()
+            val heroShape = MaterialShapes.Cookie9Sided.toShape()
+            val heroJump = remember { Animatable(0f) }
+            val heroScaleX = remember { Animatable(1f) }
+            val heroScaleY = remember { Animatable(1f) }
+            val heroScope = rememberCoroutineScope()
 
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(28.dp))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) {
+                        heroScope.launch {
+                            heroScaleX.animateTo(1.16f, tween(70))
+                            heroScaleY.animateTo(0.84f, tween(70))
+                            launch { heroJump.animateTo(-14f, tween(130, easing = FastOutSlowInEasing)) }
+                            launch { heroScaleX.animateTo(0.90f, tween(130)) }
+                            launch { heroScaleY.animateTo(1.14f, tween(130)) }
+                            kotlinx.coroutines.delay(130)
+                            launch { heroJump.animateTo(0f, spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMedium)) }
+                            launch { heroScaleX.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium)) }
+                            launch { heroScaleY.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium)) }
+                        }
+                    },
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
@@ -259,7 +282,12 @@ fun AchievementsScreen(viewModel: MainViewModel) {
                             Box(
                                 modifier = Modifier
                                     .size(52.dp)
-                                    .graphicsLayer { rotationZ = heroSpin }
+                                    .graphicsLayer {
+                                        translationY = heroJump.value.dp.toPx()
+                                        scaleX = heroScaleX.value
+                                        scaleY = heroScaleY.value
+                                        rotationZ = heroSpin
+                                    }
                                     .clip(heroShape)
                                     .background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center
@@ -317,6 +345,8 @@ fun AchievementCard(achievement: Achievement) {
 
     val cardScale = remember { Animatable(1f) }
     val medalJump = remember { Animatable(0f) }
+    val medalScaleX = remember { Animatable(1f) }
+    val medalScaleY = remember { Animatable(1f) }
     val medalSpin = remember { Animatable(0f) }
 
     val infiniteTransition = rememberInfiniteTransition(label = "medal_idle_${achievement.id}")
@@ -354,14 +384,26 @@ fun AchievementCard(achievement: Achievement) {
                     cardScale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
                 }
                 scope.launch {
-                    medalJump.snapTo(-8f)
-                    medalJump.animateTo(0f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium))
-                }
-                scope.launch {
-                    medalSpin.animateTo(
-                        medalSpin.value + 72f,
-                        spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow)
-                    )
+                    // Anticipation crouch before jump
+                    launch { medalJump.animateTo(3f, tween(70)) }
+                    launch { medalScaleX.animateTo(1.18f, tween(70)) }
+                    launch { medalScaleY.animateTo(0.80f, tween(70)) }
+                    kotlinx.coroutines.delay(70)
+                    // Launch upward with stretch & crisp turn
+                    launch { medalJump.animateTo(-18f, tween(140, easing = FastOutSlowInEasing)) }
+                    launch { medalScaleX.animateTo(0.88f, tween(140)) }
+                    launch { medalScaleY.animateTo(1.16f, tween(140)) }
+                    launch {
+                        medalSpin.animateTo(
+                            medalSpin.value + 45f,
+                            spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow)
+                        )
+                    }
+                    kotlinx.coroutines.delay(140)
+                    // Spring landing back to rest
+                    launch { medalJump.animateTo(0f, spring(dampingRatio = 0.40f, stiffness = Spring.StiffnessMedium)) }
+                    launch { medalScaleX.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMedium)) }
+                    launch { medalScaleY.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMedium)) }
                 }
             },
         shape = RoundedCornerShape(24.dp),
@@ -379,7 +421,11 @@ fun AchievementCard(achievement: Achievement) {
                 Box(
                     modifier = Modifier
                         .size(56.dp)
-                        .graphicsLayer { translationY = medalJump.value.dp.toPx() },
+                        .graphicsLayer {
+                            translationY = medalJump.value.dp.toPx()
+                            scaleX = medalScaleX.value
+                            scaleY = medalScaleY.value
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
@@ -409,13 +455,13 @@ fun AchievementCard(achievement: Achievement) {
                                 .align(Alignment.BottomEnd)
                                 .size(20.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.tertiaryContainer),
+                                .background(MaterialTheme.colorScheme.secondaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Check,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(12.dp)
                             )
                         }

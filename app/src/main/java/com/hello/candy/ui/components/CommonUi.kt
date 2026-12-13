@@ -66,8 +66,8 @@ fun MetricChip(
         )
         Icons.Outlined.LocalFireDepartment -> Triple(
             MaterialShapes.Sunny,
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer
         )
         else -> Triple(
             MaterialShapes.Cookie9Sided,

@@ -108,8 +108,8 @@ fun PixelMorphBackdrop(
             MaterialShapes.Cookie7Sided,
             MaterialShapes.Clover8Leaf,
             MaterialShapes.Sunny,
-            MaterialShapes.Cookie12Sided,
-            MaterialShapes.SoftBurst
+            MaterialShapes.Cookie6Sided,
+            MaterialShapes.Gem
         )
     }
     val bottomPolygons = remember {

@@ -180,8 +180,8 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     onCheckedChange = { viewModel.setFloatingBottomBarEnabled(it) },
                     shape = expressiveGroupShape(2, appearanceCount),
                     badgePolygon = MaterialShapes.Pill,
-                    badgeColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
 
@@ -239,12 +239,12 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                 SettingsClickableItem(
                     title = stringResource(R.string.weight_setting_title),
                     subtitle = stringResource(R.string.weight_setting_value, userWeightKg),
-                    icon = Icons.Default.MonitorWeight,
+                    icon = Icons.Default.FitnessCenter,
                     onClick = { showWeightDialog = true },
                     shape = expressiveGroupShape(1, 2),
                     badgePolygon = MaterialShapes.Cookie9Sided,
-                    badgeColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    badgeColor = MaterialTheme.colorScheme.secondaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
 
@@ -261,7 +261,7 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     checked = goalNotificationEnabled,
                     onCheckedChange = { viewModel.setGoalNotificationEnabled(it) },
                     shape = expressiveGroupShape(0, 1),
-                    badgePolygon = MaterialShapes.SoftBurst,
+                    badgePolygon = MaterialShapes.Sunny,
                     badgeColor = MaterialTheme.colorScheme.primaryContainer,
                     badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -283,7 +283,7 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                         exportLauncher.launch(defaultFileName)
                     },
                     shape = expressiveGroupShape(0, 3),
-                    badgePolygon = MaterialShapes.Arch,
+                    badgePolygon = MaterialShapes.Gem,
                     badgeColor = MaterialTheme.colorScheme.primaryContainer,
                     badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -298,7 +298,7 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                         importLauncher.launch(arrayOf("application/json", "*/*"))
                     },
                     shape = expressiveGroupShape(1, 3),
-                    badgePolygon = MaterialShapes.ClamShell,
+                    badgePolygon = MaterialShapes.Pentagon,
                     badgeColor = MaterialTheme.colorScheme.secondaryContainer,
                     badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 )
@@ -314,8 +314,8 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     },
                     shape = expressiveGroupShape(2, 3),
                     badgePolygon = MaterialShapes.Sunny,
-                    badgeColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }

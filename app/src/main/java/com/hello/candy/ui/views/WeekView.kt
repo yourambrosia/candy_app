@@ -169,8 +169,6 @@ fun WeekView(
                 barGrow.snapTo(0f)
                 barGrow.animateTo(1f, spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessLow))
             }
-            val goalStarShape = MaterialShapes.Sunny.toShape()
-
             // 7 vertical pills chart
             Row(
                 modifier = Modifier
@@ -187,7 +185,6 @@ fun WeekView(
                     val stagger = ((barGrow.value * 1.25f) - index * 0.035f).coerceIn(0f, 1f)
                     val progress = (targetProgress * stagger).coerceIn(0f, 1f)
                     val isSelected = selectedDayIndex == index
-                    val goalMet = entry.goal > 0 && entry.steps >= entry.goal
 
                     val barWidth by animateDpAsState(
                         targetValue = if (isSelected) 26.dp else 18.dp,
@@ -219,16 +216,6 @@ fun WeekView(
                             }
                             .padding(vertical = 6.dp)
                     ) {
-                        if (goalMet) {
-                            Box(
-                                modifier = Modifier
-                                    .size(14.dp)
-                                    .clip(goalStarShape)
-                                    .background(if (isSelected) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary)
-                            )
-                            Spacer(modifier = Modifier.height(3.dp))
-                        }
-
                         // Steps label above active bars
                         if (entry.steps > 0) {
                             Text(

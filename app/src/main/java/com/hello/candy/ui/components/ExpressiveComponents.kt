@@ -143,9 +143,9 @@ fun MorphIconButton(
     restingPolygon: RoundedPolygon = MaterialShapes.Cookie9Sided,
     toggledPolygon: RoundedPolygon = MaterialShapes.Square,
     containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
-    toggledContainerColor: Color = MaterialTheme.colorScheme.tertiaryContainer,
+    toggledContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
-    toggledContentColor: Color = MaterialTheme.colorScheme.onTertiaryContainer,
+    toggledContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     size: Dp = 48.dp,
     iconSize: Dp = 23.dp,
     contentDescription: String? = null,
@@ -279,12 +279,12 @@ fun GoalConfettiBurst(
 
     val particles = remember {
         val shapes = listOf(
-            MaterialShapes.Flower,
+            MaterialShapes.Pill,
             MaterialShapes.Sunny,
             MaterialShapes.Gem,
             MaterialShapes.Clover4Leaf,
             MaterialShapes.Cookie9Sided,
-            MaterialShapes.SoftBurst,
+            MaterialShapes.Clover8Leaf,
             MaterialShapes.Circle
         )
         val unitPaths = shapes.map { poly ->
@@ -308,9 +308,9 @@ fun GoalConfettiBurst(
 
     val palette = listOf(
         MaterialTheme.colorScheme.primary,
-        MaterialTheme.colorScheme.tertiary,
         MaterialTheme.colorScheme.secondary,
-        MaterialTheme.colorScheme.primaryContainer
+        MaterialTheme.colorScheme.primaryContainer,
+        MaterialTheme.colorScheme.secondaryContainer
     )
 
     val workPath = remember { Path() }

@@ -458,7 +458,7 @@ fun OnboardingScreen(viewModel: MainViewModel) {
 
                             SetupStep.INTERFACE -> PixelSetupPage(
                                 icon = Icons.Outlined.Tune,
-                                polygon = MaterialShapes.SoftBurst,
+                                polygon = MaterialShapes.Cookie9Sided,
                                 title = stringResource(R.string.onboarding_interface_title),
                                 subtitle = stringResource(R.string.onboarding_interface_subtitle)
                             ) {
