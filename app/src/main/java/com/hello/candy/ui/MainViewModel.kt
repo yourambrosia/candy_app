@@ -87,6 +87,77 @@ class MainViewModel(
         viewModelScope.launch { themeSettings.setVibrationButtons(enabled) }
     }
 
+    val goalNotificationEnabled: StateFlow<Boolean> = themeSettings.goalNotificationFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), themeSettings.getInitialGoalNotification())
+
+    fun setGoalNotificationEnabled(enabled: Boolean) {
+        viewModelScope.launch { themeSettings.setGoalNotificationEnabled(enabled) }
+    }
+
+    val userHeightCm: StateFlow<Int> = themeSettings.userHeightCmFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), themeSettings.getInitialUserHeightCm())
+
+    fun setUserHeightCm(heightCm: Int) {
+        viewModelScope.launch {
+            themeSettings.setUserHeightCm(heightCm)
+            repository.triggerWidgetUpdate()
+        }
+    }
+
+    val userWeightKg: StateFlow<Int> = themeSettings.userWeightKgFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), themeSettings.getInitialUserWeightKg())
+
+    fun setUserWeightKg(weightKg: Int) {
+        viewModelScope.launch {
+            themeSettings.setUserWeightKg(weightKg)
+            repository.triggerWidgetUpdate()
+        }
+    }
+
+    val onboardingCompleted: StateFlow<Boolean> = themeSettings.onboardingCompletedFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, themeSettings.getInitialOnboardingCompleted())
+
+    fun completeOnboarding(
+        heightCm: Int,
+        weightKg: Int,
+        goal: Int,
+        goalNotification: Boolean,
+        floatingBar: Boolean,
+        vibrationBottomBar: Boolean,
+        vibrationTopBar: Boolean,
+        vibrationButtons: Boolean
+    ) {
+        viewModelScope.launch {
+            themeSettings.setUserHeightCm(heightCm)
+            themeSettings.setUserWeightKg(weightKg)
+            themeSettings.setGoalNotificationEnabled(goalNotification)
+            themeSettings.setFloatingBottomBarEnabled(floatingBar)
+            themeSettings.setVibrationBottomBar(vibrationBottomBar)
+            themeSettings.setVibrationTopBar(vibrationTopBar)
+            themeSettings.setVibrationButtons(vibrationButtons)
+            repository.updateGoal(goal.coerceIn(500, 99999))
+            themeSettings.setOnboardingCompleted(true)
+            repository.triggerWidgetUpdate()
+        }
+    }
+
+    fun restartOnboarding() {
+        viewModelScope.launch { themeSettings.setOnboardingCompleted(false) }
+    }
+
+    private val hourlyFromDate = java.time.LocalDate.now().minusDays(8).toString()
+
+    val hourlyByDate: StateFlow<Map<String, IntArray>> = database.stepDao().getHourlySince(hourlyFromDate)
+        .map { rows ->
+            rows.groupBy { it.date }.mapValues { (_, list) ->
+                IntArray(24).also { arr ->
+                    list.forEach { if (it.hour in 0..23) arr[it.hour] = it.steps }
+                }
+            }
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
     val locationPoints: StateFlow<List<LocationPoint>> = database.locationDao().getAllPoints()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -284,7 +355,7 @@ class MainViewModel(
     private val _waveResolution = MutableStateFlow(0.5f)
     val waveResolution: StateFlow<Float> = _waveResolution.asStateFlow()
 
-    private val _indicatorStyle = MutableStateFlow(IndicatorStyle.WAVY_THUMB)
+    private val _indicatorStyle = MutableStateFlow(themeSettings.getInitialIndicatorStyle())
     val indicatorStyle: StateFlow<IndicatorStyle> = _indicatorStyle.asStateFlow()
 
     private val _showDesignTool = MutableStateFlow(false)
@@ -341,6 +412,7 @@ class MainViewModel(
     fun updateIndicatorStyle(value: IndicatorStyle) {
         _indicatorStyle.value = value
         saveToHistory()
+        viewModelScope.launch { themeSettings.setIndicatorStyle(value) }
     }
     fun setShowDesignTool(show: Boolean) { _showDesignTool.value = show }
 

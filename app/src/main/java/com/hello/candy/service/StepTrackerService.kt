@@ -153,7 +153,7 @@ class StepTrackerService : Service(), SensorEventListener {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(text)
-            .setSmallIcon(R.drawable.ic_launcher_foreground) // Use default icon
+            .setSmallIcon(R.drawable.ic_notification_candy)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .build()

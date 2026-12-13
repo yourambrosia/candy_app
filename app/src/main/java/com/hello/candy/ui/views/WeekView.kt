@@ -30,8 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hello.candy.R
-import com.hello.candy.data.LocationPoint
 import com.hello.candy.data.StepEntry
+import com.hello.candy.data.StepMetrics
 import com.hello.candy.ui.components.DailyWalkingTimeChart
 import com.hello.candy.ui.components.MetricChip
 import com.hello.candy.ui.components.WeeklyWalkingTimeChart
@@ -41,7 +41,12 @@ import java.util.*
 val CapsuleShape = RoundedCornerShape(percent = 50)
 
 @Composable
-fun WeekView(history: List<StepEntry>, locationPoints: List<LocationPoint>) {
+fun WeekView(
+    history: List<StepEntry>,
+    hourlyByDate: Map<String, IntArray> = emptyMap(),
+    heightCm: Int = StepMetrics.DEFAULT_HEIGHT_CM,
+    weightKg: Int = StepMetrics.DEFAULT_WEIGHT_KG
+) {
     val context = LocalContext.current
     val currentLocale = remember(context) {
         val config = context.resources.configuration
@@ -88,15 +93,15 @@ fun WeekView(history: List<StepEntry>, locationPoints: List<LocationPoint>) {
     }
 
     val totalSteps = remember(weekEntries) { weekEntries.sumOf { it.steps } }
-    val totalKm = remember(totalSteps) { totalSteps * 0.00075 }
-    val totalKcal = remember(totalSteps) { totalSteps * 0.04 }
+    val totalKm = remember(totalSteps, heightCm) { StepMetrics.stepsToKm(totalSteps, heightCm) }
+    val totalKcal = remember(totalSteps, heightCm, weightKg) { StepMetrics.stepsToKcal(totalSteps, heightCm, weightKg) }
     val totalMinutes = remember(totalSteps) { (totalSteps * 0.008).toInt() }
 
     var selectedDayIndex by remember { mutableStateOf<Int?>(null) }
 
     val activeEntry = if (selectedDayIndex != null) weekEntries.getOrNull(selectedDayIndex!!) else null
-    val km = activeEntry?.let { it.steps * 0.00075 } ?: totalKm
-    val kcal = activeEntry?.let { it.steps * 0.04 } ?: totalKcal
+    val km = activeEntry?.let { StepMetrics.stepsToKm(it.steps, heightCm) } ?: totalKm
+    val kcal = activeEntry?.let { StepMetrics.stepsToKcal(it.steps, heightCm, weightKg) } ?: totalKcal
     val minutes = activeEntry?.let { (it.steps * 0.008).toInt() } ?: totalMinutes
 
     LazyColumn(
@@ -260,7 +265,7 @@ fun WeekView(history: List<StepEntry>, locationPoints: List<LocationPoint>) {
                 DailyWalkingTimeChart(
                     title = stringResource(R.string.daily_time),
                     todayEntry = activeEntry,
-                    locationPoints = locationPoints,
+                    hourlySteps = hourlyByDate[selectedDateStr],
                     dateStr = selectedDateStr
                 )
             } else {

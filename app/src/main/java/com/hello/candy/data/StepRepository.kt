@@ -13,6 +13,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 import androidx.glance.appwidget.updateAll
+import com.hello.candy.service.GoalNotificationHelper
 import com.hello.candy.widget.CircularStepWidget
 import com.hello.candy.widget.StepWidget
 import com.hello.candy.widget.WeeklyStepWidget
@@ -101,11 +102,24 @@ class StepRepository(private val dao: StepDao, private val context: Context) {
     suspend fun addSteps(count: Int) {
         val date = getTodayDate()
         dao.insertIfAbsent(newDayEntry(date))
+        val previousSteps = dao.getEntryByDate(date)?.steps ?: 0
         // Atomic SQL increment: safe for concurrent step events from several coroutines
         dao.incrementSteps(date, count)
+        val hour = java.time.LocalTime.now().hour
+        dao.ensureHour(date, hour)
+        dao.incrementHour(date, hour, count)
         val updated = dao.getEntryByDate(date) ?: newDayEntry(date)
         updateLastStepTime()
         updateAllTimeRecord(updated.steps)
+        if (count > 0) {
+            GoalNotificationHelper.checkAndNotifyGoalReached(
+                context = context,
+                previousSteps = previousSteps,
+                currentSteps = updated.steps,
+                goal = updated.goal,
+                todayDate = date
+            )
+        }
         WidgetDataCache.setTodayData(context, updated.steps, updated.goal, date)
         triggerWidgetUpdate()
     }
@@ -113,8 +127,12 @@ class StepRepository(private val dao: StepDao, private val context: Context) {
     suspend fun updateGoal(goal: Int) {
         val cappedGoal = goal.coerceIn(1, 99999)
         val date = getTodayDate()
+        dao.insertIfAbsent(newDayEntry(date))
         dao.updateGoal(date, cappedGoal)
         val currentEntry = getTodayEntry()
+        if (currentEntry.steps < cappedGoal && prefs.getString("last_goal_notified_date", null) == date) {
+            prefs.edit().remove("last_goal_notified_date").apply()
+        }
         WidgetDataCache.setTodayData(context, currentEntry.steps, cappedGoal, date)
         triggerWidgetUpdate()
     }

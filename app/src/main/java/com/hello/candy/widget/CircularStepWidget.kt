@@ -33,6 +33,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.hello.candy.MainActivity
 import com.hello.candy.data.StepDatabase
+import com.hello.candy.data.StepMetrics
 import com.hello.candy.data.StepRepository
 import kotlinx.coroutines.flow.first
 import java.util.Locale
@@ -97,6 +98,9 @@ private fun CircularStepWidgetContent(
 
     val cardPadding = if (isUltraCompact || isNarrow) 8.dp else if (isCompactHeight) 10.dp else 14.dp
     val cardRadius = if (isUltraCompact) 18.dp else if (isTall) 28.dp else 24.dp
+    val (heightCm, weightKg) = StepMetrics.getFastHeightAndWeight(res.applicationContext ?: res)
+    val distanceKm = StepMetrics.stepsToKm(steps, heightCm).toFloat()
+    val caloriesKcal = StepMetrics.stepsToKcal(steps, heightCm, weightKg).toInt()
 
     Box(
         modifier = GlanceModifier
@@ -209,7 +213,7 @@ private fun CircularStepWidgetContent(
                                     .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
                                 Text(
-                                    text = WidgetLocaleHelper.formatDistance(res, steps * 0.00075f, false),
+                                    text = WidgetLocaleHelper.formatDistance(res, distanceKm, false),
                                     style = TextStyle(
                                         color = GlanceTheme.colors.primary,
                                         fontSize = 11.sp,
@@ -225,7 +229,7 @@ private fun CircularStepWidgetContent(
                                     .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
                                 Text(
-                                    text = res.getString(R.string.kcal_value, (steps * 0.04).toInt()),
+                                    text = res.getString(R.string.kcal_value, caloriesKcal),
                                     style = TextStyle(
                                         color = GlanceTheme.colors.onSurface,
                                         fontSize = 11.sp,
@@ -290,7 +294,7 @@ private fun CircularStepWidgetContent(
                                     .padding(horizontal = 10.dp, vertical = 6.dp)
                             ) {
                                 Text(
-                                    text = WidgetLocaleHelper.formatDistance(res, steps * 0.00075f, true),
+                                    text = WidgetLocaleHelper.formatDistance(res, distanceKm, true),
                                     style = TextStyle(
                                         color = GlanceTheme.colors.onSurface,
                                         fontSize = 12.sp,
@@ -306,7 +310,7 @@ private fun CircularStepWidgetContent(
                                     .padding(horizontal = 10.dp, vertical = 6.dp)
                             ) {
                                 Text(
-                                    text = res.getString(R.string.kcal_value, (steps * 0.04).toInt()),
+                                    text = res.getString(R.string.kcal_value, caloriesKcal),
                                     style = TextStyle(
                                         color = GlanceTheme.colors.onSurface,
                                         fontSize = 12.sp,

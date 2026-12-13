@@ -177,4 +177,77 @@
     <string name="health_connect_settings_title">Health Connect Settings</string>
     <string name="health_connect_settings_subtitle">Manage permissions and connected apps in system settings</string>
     <string name="health_connect_not_supported">Health Connect is not supported on this device</string>
+
+    <!-- Goal Notification & Body Metrics -->
+    <string name="notifications_header">Notifications</string>
+    <string name="goal_notification_setting_title">Goal Reached Alert</string>
+    <string name="goal_notification_setting_subtitle">Congratulate me when I reach my daily step goal</string>
+    <string name="goal_notification_channel_name">Daily Goal Alerts</string>
+    <string name="goal_notification_title">Daily goal reached! 🎉</string>
+    <string name="goal_notification_body">Great job! You walked %1$d steps today.</string>
+
+    <string name="profile_metrics_header">Body Parameters</string>
+    <string name="height_setting_title">Height</string>
+    <string name="height_setting_value">%1$d cm (stride ~%2$d cm)</string>
+    <string name="weight_setting_title">Weight</string>
+    <string name="weight_setting_value">%1$d kg</string>
+    <string name="edit_height_title">Your Height (cm)</string>
+    <string name="edit_height_subtitle">Used to accurately calculate your stride length and distance</string>
+    <string name="edit_weight_title">Your Weight (kg)</string>
+    <string name="edit_weight_subtitle">Used to accurately calculate burned calories</string>
+    <string name="unit_cm">cm</string>
+    <string name="unit_kg">kg</string>
+
+    <!-- Hourly chart & First-launch Setup Wizard -->
+    <string name="hourly_data_unavailable">Hourly breakdown is recorded starting from this update</string>
+    <string name="onboarding_welcome_title">Welcome to Candy</string>
+    <string name="onboarding_welcome_subtitle">Let\'s set things up. It only takes a minute.</string>
+    <string name="onboarding_start">Start</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_theme_title">Choose a style</string>
+    <string name="onboarding_theme_subtitle">You can change this later in Settings</string>
+    <string name="onboarding_body_title">About you</string>
+    <string name="onboarding_body_subtitle">Height and weight make distance and calories more accurate</string>
+    <string name="onboarding_goal_title">Daily goal</string>
+    <string name="onboarding_goal_subtitle">How many steps do you want to walk every day?</string>
+    <string name="onboarding_steps_unit">steps</string>
+    <string name="onboarding_permissions_title">Permissions</string>
+    <string name="onboarding_permissions_subtitle">Candy counts steps right on your phone. Nothing is sent anywhere.</string>
+    <string name="onboarding_perm_activity_title">Physical activity</string>
+    <string name="onboarding_perm_activity_subtitle">Needed to count steps</string>
+    <string name="onboarding_perm_notifications_title">Notifications</string>
+    <string name="onboarding_perm_notifications_subtitle">Step counter in the shade and goal alerts</string>
+    <string name="onboarding_grant">Allow</string>
+    <string name="onboarding_permissions_none">No extra permissions needed on this device</string>
+    <string name="onboarding_interface_title">Interface</string>
+    <string name="onboarding_interface_subtitle">A couple of finishing touches</string>
+    <string name="onboarding_vibration_title">Vibration</string>
+    <string name="onboarding_vibration_subtitle">Light haptic feedback on taps</string>
+    <string name="onboarding_done_title">All set!</string>
+    <string name="onboarding_done_subtitle">Your steps are already being counted. Enjoy your walks!</string>
+    <string name="onboarding_finish">Let\'s go</string>
+    <string name="onboarding_restart_title">Setup wizard</string>
+    <string name="onboarding_restart_subtitle">Go through the first-launch setup again</string>
+    <string name="onboarding_tap_shapes">Tip: tap the shapes</string>
+    <string name="onboarding_how_title">How Candy works</string>
+    <string name="onboarding_how_subtitle">Simple: just carry your phone</string>
+    <string name="onboarding_how_sensor_title">Counts steps automatically</string>
+    <string name="onboarding_how_sensor_text">The phone\'s built-in step sensor works in the background, even when the app is closed, and barely uses battery.</string>
+    <string name="onboarding_how_ring_title">Ring of progress</string>
+    <string name="onboarding_how_ring_text">The ring on the home screen fills up as you get closer to your daily goal. Tap the pencil to change the goal.</string>
+    <string name="onboarding_how_pause_title">Pause anytime</string>
+    <string name="onboarding_how_pause_text">The pause button on the left stops counting — handy in a car or on a bike.</string>
+    <string name="onboarding_features_title">What else it can do</string>
+    <string name="onboarding_features_subtitle">A few handy things</string>
+    <string name="onboarding_feat_stats_title">Day, week, month</string>
+    <string name="onboarding_feat_stats_text">Swipe sideways on the home screen to see stats and hourly activity. Months can be flipped back through the year.</string>
+    <string name="onboarding_feat_trophies_title">Trophies</string>
+    <string name="onboarding_feat_trophies_text">Unlock achievements for 10 000+ steps and streaks.</string>
+    <string name="onboarding_feat_widgets_title">Home screen widgets</string>
+    <string name="onboarding_feat_widgets_text">Long-press the home screen → Widgets → Candy.</string>
+    <string name="onboarding_feat_privacy_title">Private by design</string>
+    <string name="onboarding_feat_privacy_text">No internet, no accounts. Data stays on your phone; make a backup in Settings.</string>
+    <string name="onboarding_ring_title">Ring style</string>
+    <string name="onboarding_ring_subtitle">Choose how the progress ring looks</string>
 </resources>

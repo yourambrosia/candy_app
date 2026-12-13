@@ -13,7 +13,11 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [StepEntry::class, LocationPoint::class, VisitedPlace::class], version = 2, exportSchema = true)
+@Database(
+    entities = [StepEntry::class, HourlySteps::class, LocationPoint::class, VisitedPlace::class],
+    version = 3,
+    exportSchema = true
+)
 abstract class StepDatabase : RoomDatabase() {
     abstract fun stepDao(): StepDao
     abstract fun locationDao(): LocationDao
@@ -30,7 +34,13 @@ abstract class StepDatabase : RoomDatabase() {
             }
         }
 
-        private val MIGRATIONS = arrayOf(MIGRATION_1_2)
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `hourly_steps` (`date` TEXT NOT NULL, `hour` INTEGER NOT NULL, `steps` INTEGER NOT NULL, PRIMARY KEY(`date`, `hour`))")
+            }
+        }
+
+        private val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 
         @Volatile
         private var INSTANCE: StepDatabase? = null

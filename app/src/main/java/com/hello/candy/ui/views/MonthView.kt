@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hello.candy.R
 import com.hello.candy.data.StepEntry
+import com.hello.candy.data.StepMetrics
 import com.hello.candy.ui.components.MetricChip
 import java.text.SimpleDateFormat
 import java.util.*
@@ -53,7 +54,11 @@ private data class MonthInfo(
 )
 
 @Composable
-fun MonthView(history: List<StepEntry>) {
+fun MonthView(
+    history: List<StepEntry>,
+    heightCm: Int = StepMetrics.DEFAULT_HEIGHT_CM,
+    weightKg: Int = StepMetrics.DEFAULT_WEIGHT_KG
+) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val currentLocale = remember(context) {
@@ -344,8 +349,8 @@ fun MonthView(history: List<StepEntry>) {
             item {
                 val selDateStr = selectedDateStr!!
                 val selEntry = historyMap[selDateStr] ?: StepEntry(selDateStr, 0, 6000)
-                val selKm = selEntry.steps * 0.00075
-                val selKcal = selEntry.steps * 0.04
+                val selKm = StepMetrics.stepsToKm(selEntry.steps, heightCm)
+                val selKcal = StepMetrics.stepsToKcal(selEntry.steps, heightCm, weightKg)
                 val selMinutes = (selEntry.steps * 0.008).toInt()
                 // Parse selDateStr back to a Date for the header formatter
                 val selHeaderText = remember(selDateStr) {
@@ -449,8 +454,8 @@ fun MonthView(history: List<StepEntry>) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    val km = totalSteps * 0.00075
-                    val kcal = totalSteps * 0.04
+                    val km = StepMetrics.stepsToKm(totalSteps, heightCm)
+                    val kcal = StepMetrics.stepsToKcal(totalSteps, heightCm, weightKg)
                     val totalMinutes = (totalSteps * 0.008).toInt()
                     val totalHours = totalMinutes / 60f
                     val hoursFormatted = if (totalHours >= 100f) {

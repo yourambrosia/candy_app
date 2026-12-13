@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hello.candy.R
 import com.hello.candy.data.LocationPoint
+import com.hello.candy.data.StepMetrics
 import com.hello.candy.ui.IndicatorStyle
 import com.hello.candy.ui.MainViewModel
 import com.hello.candy.ui.components.DailyWalkingTimeChart
@@ -55,7 +56,9 @@ fun TodayScreen(
     val isPaused by viewModel.isPaused
     val isWalking by viewModel.isWalking
     val history by viewModel.history.collectAsState()
-    val locationPoints by viewModel.locationPoints.collectAsState()
+    val hourlyByDate by viewModel.hourlyByDate.collectAsState()
+    val userHeightCm by viewModel.userHeightCm.collectAsState()
+    val userWeightKg by viewModel.userWeightKg.collectAsState()
     var showGoalDialog by remember { mutableStateOf(false) }
     val showDesignTool by viewModel.showDesignTool.collectAsState()
 
@@ -196,8 +199,8 @@ fun TodayScreen(
 
                     item {
                         val steps = todayEntry?.steps ?: 0
-                        val km = steps * 0.00075
-                        val kcal = steps * 0.04
+                        val km = StepMetrics.stepsToKm(steps, userHeightCm)
+                        val kcal = StepMetrics.stepsToKcal(steps, userHeightCm, userWeightKg)
                         val minutes = (steps * 0.008).toInt()
 
                         Row(
@@ -217,7 +220,11 @@ fun TodayScreen(
                     }
 
                     item {
-                        DailyWalkingTimeChart(todayEntry = todayEntry, locationPoints = locationPoints)
+                        val targetDate = todayEntry?.date ?: java.time.LocalDate.now().toString()
+                        DailyWalkingTimeChart(
+                            todayEntry = todayEntry,
+                            hourlySteps = hourlyByDate[targetDate]
+                        )
                     }
 
                     if (showDesignTool) {
@@ -312,12 +319,21 @@ fun TodayScreen(
                 }
                 1 -> {
                     Box(modifier = Modifier.fillMaxSize().graphicsLayer()) {
-                        WeekView(history = history, locationPoints = locationPoints)
+                        WeekView(
+                            history = history,
+                            hourlyByDate = hourlyByDate,
+                            heightCm = userHeightCm,
+                            weightKg = userWeightKg
+                        )
                     }
                 }
                 2 -> {
                     Box(modifier = Modifier.fillMaxSize().graphicsLayer()) {
-                        MonthView(history = history)
+                        MonthView(
+                            history = history,
+                            heightCm = userHeightCm,
+                            weightKg = userWeightKg
+                        )
                     }
                 }
             }

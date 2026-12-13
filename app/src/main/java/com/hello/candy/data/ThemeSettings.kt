@@ -9,6 +9,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.hello.candy.ui.IndicatorStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -29,6 +30,11 @@ class ThemeSettings(private val context: Context) {
         val VIBRATION_BOTTOM_BAR_KEY = androidx.datastore.preferences.core.booleanPreferencesKey("vibration_bottom_bar")
         val VIBRATION_TOP_BAR_KEY = androidx.datastore.preferences.core.booleanPreferencesKey("vibration_top_bar")
         val VIBRATION_BUTTONS_KEY = androidx.datastore.preferences.core.booleanPreferencesKey("vibration_buttons")
+        val GOAL_NOTIFICATION_KEY = androidx.datastore.preferences.core.booleanPreferencesKey("goal_notification_enabled")
+        val USER_HEIGHT_CM_KEY = androidx.datastore.preferences.core.intPreferencesKey("user_height_cm")
+        val USER_WEIGHT_KG_KEY = androidx.datastore.preferences.core.intPreferencesKey("user_weight_kg")
+        val ONBOARDING_COMPLETED_KEY = androidx.datastore.preferences.core.booleanPreferencesKey("onboarding_completed")
+        val INDICATOR_STYLE_KEY = stringPreferencesKey("indicator_style")
     }
 
     fun getInitialTheme(): AppTheme {
@@ -59,6 +65,27 @@ class ThemeSettings(private val context: Context) {
 
     fun getInitialVibrationButtons(): Boolean {
         return prefs.getBoolean("vibration_buttons", true)
+    }
+
+    fun getInitialGoalNotification(): Boolean {
+        return prefs.getBoolean("goal_notification_enabled", true)
+    }
+
+    fun getInitialUserHeightCm(): Int {
+        return prefs.getInt("user_height_cm", StepMetrics.DEFAULT_HEIGHT_CM).coerceIn(100, 250)
+    }
+
+    fun getInitialUserWeightKg(): Int {
+        return prefs.getInt("user_weight_kg", StepMetrics.DEFAULT_WEIGHT_KG).coerceIn(25, 300)
+    }
+
+    fun getInitialOnboardingCompleted(): Boolean {
+        return prefs.getBoolean("onboarding_completed", false)
+    }
+
+    fun getInitialIndicatorStyle(): IndicatorStyle {
+        val name = prefs.getString("indicator_style", null) ?: return IndicatorStyle.WAVY_THUMB
+        return runCatching { IndicatorStyle.valueOf(name) }.getOrDefault(IndicatorStyle.WAVY_THUMB)
     }
 
     val themeFlow: Flow<AppTheme> = context.dataStore.data.map { preferences ->
@@ -93,6 +120,22 @@ class ThemeSettings(private val context: Context) {
 
     val vibrationButtonsFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[VIBRATION_BUTTONS_KEY] ?: prefs.getBoolean("vibration_buttons", true)
+    }
+
+    val goalNotificationFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[GOAL_NOTIFICATION_KEY] ?: prefs.getBoolean("goal_notification_enabled", true)
+    }
+
+    val userHeightCmFlow: Flow<Int> = context.dataStore.data.map { preferences ->
+        (preferences[USER_HEIGHT_CM_KEY] ?: prefs.getInt("user_height_cm", StepMetrics.DEFAULT_HEIGHT_CM)).coerceIn(100, 250)
+    }
+
+    val userWeightKgFlow: Flow<Int> = context.dataStore.data.map { preferences ->
+        (preferences[USER_WEIGHT_KG_KEY] ?: prefs.getInt("user_weight_kg", StepMetrics.DEFAULT_WEIGHT_KG)).coerceIn(25, 300)
+    }
+
+    val onboardingCompletedFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[ONBOARDING_COMPLETED_KEY] ?: prefs.getBoolean("onboarding_completed", false)
     }
 
     suspend fun setTheme(theme: AppTheme) {
@@ -147,6 +190,43 @@ class ThemeSettings(private val context: Context) {
         prefs.edit().putBoolean("vibration_buttons", enabled).apply()
         context.dataStore.edit { preferences ->
             preferences[VIBRATION_BUTTONS_KEY] = enabled
+        }
+    }
+
+    suspend fun setGoalNotificationEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("goal_notification_enabled", enabled).apply()
+        context.dataStore.edit { preferences ->
+            preferences[GOAL_NOTIFICATION_KEY] = enabled
+        }
+    }
+
+    suspend fun setUserHeightCm(heightCm: Int) {
+        val clamped = heightCm.coerceIn(100, 250)
+        prefs.edit().putInt("user_height_cm", clamped).apply()
+        context.dataStore.edit { preferences ->
+            preferences[USER_HEIGHT_CM_KEY] = clamped
+        }
+    }
+
+    suspend fun setUserWeightKg(weightKg: Int) {
+        val clamped = weightKg.coerceIn(25, 300)
+        prefs.edit().putInt("user_weight_kg", clamped).apply()
+        context.dataStore.edit { preferences ->
+            preferences[USER_WEIGHT_KG_KEY] = clamped
+        }
+    }
+
+    suspend fun setOnboardingCompleted(done: Boolean) {
+        prefs.edit().putBoolean("onboarding_completed", done).apply()
+        context.dataStore.edit { preferences ->
+            preferences[ONBOARDING_COMPLETED_KEY] = done
+        }
+    }
+
+    suspend fun setIndicatorStyle(style: IndicatorStyle) {
+        prefs.edit().putString("indicator_style", style.name).apply()
+        context.dataStore.edit { preferences ->
+            preferences[INDICATOR_STYLE_KEY] = style.name
         }
     }
 }

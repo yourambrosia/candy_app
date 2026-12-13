@@ -41,6 +41,10 @@ android {
         compose = true
         buildConfig = true
     }
+
+    lint {
+        disable += "NullSafeMutableLiveData"
+    }
 }
 
 ksp {
@@ -70,7 +74,5 @@ dependencies {
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.osmdroid.android)
-    implementation(libs.play.services.location)
     implementation(libs.androidx.health.connect)
 }

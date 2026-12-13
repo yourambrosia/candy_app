@@ -39,6 +39,7 @@ import com.hello.candy.data.ThemeSettings
 import com.hello.candy.service.StepTrackerService
 import com.hello.candy.ui.MainScreen
 import com.hello.candy.ui.MainViewModel
+import com.hello.candy.ui.OnboardingScreen
 import com.hello.candy.ui.SettingsScreen
 import com.hello.candy.ui.theme.MyApplicationTheme
 
@@ -52,110 +53,106 @@ import com.hello.candy.data.HealthConnectManager
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
-    private var mainViewModel: MainViewModel? = null
-
-    override fun onResume() {
-        super.onResume()
-        mainViewModel?.checkHealthConnectPermissions()
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
         val database = StepDatabase.getDatabase(this)
         val themeSettings = ThemeSettings(this)
         val repository = StepRepository(database.stepDao(), this)
-        val healthConnectManager = HealthConnectManager(this)
         val viewModel = ViewModelProvider(this, object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return MainViewModel(repository, database, themeSettings, healthConnectManager) as T
+                return MainViewModel(repository, database, themeSettings) as T
             }
         })[MainViewModel::class.java]
-        mainViewModel = viewModel
 
         setContent {
             val appTheme by viewModel.theme.collectAsState()
-            val dynamicColor by viewModel.dynamicColor.collectAsState()
             val appLanguage by viewModel.language.collectAsState()
             val navController = rememberNavController()
 
             LocalizedApp(language = appLanguage) {
-                MyApplicationTheme(appTheme = appTheme, dynamicColor = dynamicColor) {
-                    val permissions = mutableListOf<String>()
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        permissions.add(Manifest.permission.ACTIVITY_RECOGNITION)
-                    }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        permissions.add(Manifest.permission.POST_NOTIFICATIONS)
-                    }
+                MyApplicationTheme(appTheme = appTheme, dynamicColor = true) {
+                    val onboardingCompleted by viewModel.onboardingCompleted.collectAsState()
 
-                    var showPermissionDialog by remember { mutableStateOf(false) }
-
-                    // Step counting needs only ACTIVITY_RECOGNITION. Notifications are optional:
-                    // the foreground service keeps working even if the notification is hidden.
-                    fun hasActivityRecognition(): Boolean =
-                        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
-                            ContextCompat.checkSelfPermission(
-                                this@MainActivity,
-                                Manifest.permission.ACTIVITY_RECOGNITION
-                            ) == PackageManager.PERMISSION_GRANTED
-
-                    val launcher = rememberLauncherForActivityResult(
-                        ActivityResultContracts.RequestMultiplePermissions()
-                    ) { _ ->
-                        if (hasActivityRecognition()) {
-                            startStepService()
-                        } else {
-                            showPermissionDialog = true
+                    if (!onboardingCompleted) {
+                        OnboardingScreen(viewModel)
+                    } else {
+                        val permissions = mutableListOf<String>()
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            permissions.add(Manifest.permission.ACTIVITY_RECOGNITION)
                         }
-                    }
-
-                    LaunchedEffect(Unit) {
-                        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_STEP_COUNTER)) {
-                            Toast.makeText(
-                                this@MainActivity,
-                                getString(R.string.no_step_sensor),
-                                Toast.LENGTH_LONG
-                            ).show()
-                            return@LaunchedEffect
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
                         }
-                        val missing = permissions.filter {
-                            ContextCompat.checkSelfPermission(this@MainActivity, it) != PackageManager.PERMISSION_GRANTED
-                        }
-                        if (hasActivityRecognition()) startStepService()
-                        if (missing.isNotEmpty()) launcher.launch(missing.toTypedArray())
-                    }
 
-                    if (showPermissionDialog) {
-                        AlertDialog(
-                            onDismissRequest = { showPermissionDialog = false },
-                            title = { Text(stringResource(R.string.permission_required_title)) },
-                            text = { Text(stringResource(R.string.permission_required_message)) },
-                            confirmButton = {
-                                TextButton(onClick = {
-                                    showPermissionDialog = false
-                                    startActivity(
-                                        Intent(
-                                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                            Uri.fromParts("package", packageName, null)
-                                        )
-                                    )
-                                }) { Text(stringResource(R.string.open_settings)) }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { showPermissionDialog = false }) {
-                                    Text(stringResource(R.string.cancel))
-                                }
+                        var showPermissionDialog by remember { mutableStateOf(false) }
+
+                        // Step counting needs only ACTIVITY_RECOGNITION. Notifications are optional:
+                        // the foreground service keeps working even if the notification is hidden.
+                        fun hasActivityRecognition(): Boolean =
+                            Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+                                ContextCompat.checkSelfPermission(
+                                    this@MainActivity,
+                                    Manifest.permission.ACTIVITY_RECOGNITION
+                                ) == PackageManager.PERMISSION_GRANTED
+
+                        val launcher = rememberLauncherForActivityResult(
+                            ActivityResultContracts.RequestMultiplePermissions()
+                        ) { _ ->
+                            if (hasActivityRecognition()) {
+                                startStepService()
+                            } else {
+                                showPermissionDialog = true
                             }
-                        )
-                    }
+                        }
 
-                    NavHost(navController = navController, startDestination = "main") {
-                        composable("main") {
-                            MainScreen(
-                                viewModel = viewModel,
-                                onNavigateToSettings = { }
+                        LaunchedEffect(Unit) {
+                            if (!packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_STEP_COUNTER)) {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    getString(R.string.no_step_sensor),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                return@LaunchedEffect
+                            }
+                            val missing = permissions.filter {
+                                ContextCompat.checkSelfPermission(this@MainActivity, it) != PackageManager.PERMISSION_GRANTED
+                            }
+                            if (hasActivityRecognition()) startStepService()
+                            if (missing.isNotEmpty()) launcher.launch(missing.toTypedArray())
+                        }
+
+                        if (showPermissionDialog) {
+                            AlertDialog(
+                                onDismissRequest = { showPermissionDialog = false },
+                                title = { Text(stringResource(R.string.permission_required_title)) },
+                                text = { Text(stringResource(R.string.permission_required_message)) },
+                                confirmButton = {
+                                    TextButton(onClick = {
+                                        showPermissionDialog = false
+                                        startActivity(
+                                            Intent(
+                                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                Uri.fromParts("package", packageName, null)
+                                            )
+                                        )
+                                    }) { Text(stringResource(R.string.open_settings)) }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showPermissionDialog = false }) {
+                                        Text(stringResource(R.string.cancel))
+                                    }
+                                }
                             )
+                        }
+
+                        NavHost(navController = navController, startDestination = "main") {
+                            composable("main") {
+                                MainScreen(
+                                    viewModel = viewModel,
+                                    onNavigateToSettings = { }
+                                )
+                            }
                         }
                     }
                 }

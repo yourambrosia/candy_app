@@ -26,24 +26,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hello.candy.R
-import com.hello.candy.data.LocationPoint
 import com.hello.candy.data.StepEntry
-import java.text.SimpleDateFormat
 import java.util.*
 
 @Composable
 fun DailyWalkingTimeChart(
     title: String? = null,
     todayEntry: StepEntry?,
-    locationPoints: List<LocationPoint>,
+    hourlySteps: IntArray? = null,
     dateStr: String? = null
 ) {
-    val context = LocalContext.current
-    val currentLocale = remember(context) {
-        val config = context.resources.configuration
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) config.locales[0] else @Suppress("DEPRECATION") config.locale
-    }
-
     val chartTitle = title ?: stringResource(R.string.activity_title)
     val totalSteps = todayEntry?.steps ?: 0
     val totalMinutes = (totalSteps * 0.008).toInt()
@@ -53,48 +45,19 @@ fun DailyWalkingTimeChart(
         stringResource(R.string.time_minutes, totalMinutes)
     }
 
-    // Pre-compute target date and timestamp range once to avoid SimpleDateFormat inside loops
-    val sdfDayForSlots = remember { SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()) }
-    val targetDateStr = dateStr ?: remember { sdfDayForSlots.format(Date()) }
-
-    val (startOfDay, endOfDay) = remember(targetDateStr) {
-        val cal = Calendar.getInstance()
-        val parsed = runCatching { sdfDayForSlots.parse(targetDateStr) }.getOrNull() ?: Date()
-        cal.time = parsed
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-        val start = cal.timeInMillis
-        val end = start + 86_400_000L
-        start to end
+    // Compute 12 two-hour slots (00:00-02:00, 02:00-04:00, ..., 22:00-24:00) from real hourly steps
+    val slots = remember(hourlySteps) {
+        FloatArray(12) { i ->
+            val stepsInSlot = if (hourlySteps != null && hourlySteps.size >= 24) {
+                hourlySteps[2 * i] + hourlySteps[2 * i + 1]
+            } else {
+                0
+            }
+            stepsInSlot * 0.008f
+        }
     }
-
-    // Compute 12 two-hour slots (00:00-02:00, 02:00-04:00, ..., 22:00-24:00)
-    val slots = remember(totalSteps, locationPoints, startOfDay, endOfDay) {
-        val hourlyMinutes = FloatArray(12) { 0f }
-
-        val dayPoints = locationPoints.filter { it.timestamp in startOfDay until endOfDay }
-
-        if (dayPoints.isNotEmpty()) {
-            val cal = Calendar.getInstance()
-            for (p in dayPoints) {
-                cal.timeInMillis = p.timestamp
-                val hour = cal.get(Calendar.HOUR_OF_DAY)
-                val slotIndex = (hour / 2).coerceIn(0, 11)
-                hourlyMinutes[slotIndex] += 0.5f // ~0.5 min per location point
-            }
-        }
-
-        // If no points or sparse points, generate realistic curve matching totalSteps
-        val currentSum = hourlyMinutes.sum()
-        if (currentSum < 1f && totalMinutes > 0) {
-            val weights = floatArrayOf(0f, 0f, 0f, 0.05f, 0.15f, 0.25f, 0.20f, 0.15f, 0.12f, 0.08f, 0f, 0f)
-            for (i in 0 until 12) {
-                hourlyMinutes[i] = totalMinutes * weights[i]
-            }
-        }
-        hourlyMinutes
+    val hasHourlyData = remember(hourlySteps) {
+        hourlySteps != null && hourlySteps.any { it > 0 }
     }
 
     val maxSlotValue = (slots.maxOrNull() ?: 1f).coerceAtLeast(10f)
@@ -204,6 +167,15 @@ fun DailyWalkingTimeChart(
                         color = MaterialTheme.colorScheme.outline
                     )
                 }
+            }
+
+            if (!hasHourlyData && totalSteps > 0) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.hourly_data_unavailable),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline
+                )
             }
         }
     }

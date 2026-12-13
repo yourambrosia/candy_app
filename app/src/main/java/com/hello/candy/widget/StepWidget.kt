@@ -26,6 +26,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.hello.candy.MainActivity
 import com.hello.candy.data.StepDatabase
+import com.hello.candy.data.StepMetrics
 import com.hello.candy.data.StepRepository
 import kotlinx.coroutines.flow.first
 import java.util.Locale
@@ -417,19 +418,22 @@ private fun LargeTallLayout(
         Spacer(modifier = GlanceModifier.defaultWeight())
 
         // Bottom Stats Row (Distance, Calories, Active)
+        val (heightCm, weightKg) = StepMetrics.getFastHeightAndWeight(res.applicationContext ?: res)
+        val distanceKm = StepMetrics.stepsToKm(steps, heightCm).toFloat()
+        val caloriesKcal = StepMetrics.stepsToKcal(steps, heightCm, weightKg).toInt()
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             WidgetStatCard(
                 label = res.getString(R.string.distance_label),
-                value = WidgetLocaleHelper.formatDistance(res, steps * 0.00075f, true),
+                value = WidgetLocaleHelper.formatDistance(res, distanceKm, true),
                 modifier = GlanceModifier.defaultWeight()
             )
             Spacer(modifier = GlanceModifier.width(8.dp))
             WidgetStatCard(
                 label = res.getString(R.string.calories_label),
-                value = res.getString(R.string.kcal_value, (steps * 0.04).toInt()),
+                value = res.getString(R.string.kcal_value, caloriesKcal),
                 modifier = GlanceModifier.defaultWeight()
             )
             if (width >= 240.dp) {

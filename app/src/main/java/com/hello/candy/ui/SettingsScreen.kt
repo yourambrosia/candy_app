@@ -10,7 +10,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -22,11 +25,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import com.hello.candy.ui.utils.HapticHelper
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hello.candy.R
 import com.hello.candy.data.AppLanguage
 import com.hello.candy.data.AppTheme
+import com.hello.candy.data.StepMetrics
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
@@ -36,9 +43,13 @@ import java.util.*
 fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
     var showThemeDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showHeightDialog by remember { mutableStateOf(false) }
+    var showWeightDialog by remember { mutableStateOf(false) }
     val currentTheme by viewModel.theme.collectAsState()
-    val dynamicColor by viewModel.dynamicColor.collectAsState()
     val currentLanguage by viewModel.language.collectAsState()
+    val goalNotificationEnabled by viewModel.goalNotificationEnabled.collectAsState()
+    val userHeightCm by viewModel.userHeightCm.collectAsState()
+    val userWeightKg by viewModel.userWeightKg.collectAsState()
 
     val context = LocalContext.current
 
@@ -129,18 +140,6 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                 )
             }
 
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                item {
-                    SettingsSwitchItem(
-                        title = stringResource(R.string.dynamic_color_title),
-                        subtitle = stringResource(R.string.dynamic_color_subtitle),
-                        icon = Icons.Default.ColorLens,
-                        checked = dynamicColor,
-                        onCheckedChange = { viewModel.setDynamicColor(it) }
-                    )
-                }
-            }
-
             item {
                 val floatingBottomBarEnabled by viewModel.floatingBottomBarEnabled.collectAsState()
                 SettingsSwitchItem(
@@ -163,6 +162,51 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                         onCheckedChange = { viewModel.setShowDesignTool(it) }
                     )
                 }
+            }
+
+            item {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+            }
+
+            item {
+                SettingsSectionHeader(stringResource(R.string.profile_metrics_header))
+            }
+
+            item {
+                val strideCm = (StepMetrics.strideLengthMeters(userHeightCm) * 100).toInt()
+                SettingsClickableItem(
+                    title = stringResource(R.string.height_setting_title),
+                    subtitle = stringResource(R.string.height_setting_value, userHeightCm, strideCm),
+                    icon = Icons.Default.Height,
+                    onClick = { showHeightDialog = true }
+                )
+            }
+
+            item {
+                SettingsClickableItem(
+                    title = stringResource(R.string.weight_setting_title),
+                    subtitle = stringResource(R.string.weight_setting_value, userWeightKg),
+                    icon = Icons.Default.MonitorWeight,
+                    onClick = { showWeightDialog = true }
+                )
+            }
+
+            item {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+            }
+
+            item {
+                SettingsSectionHeader(stringResource(R.string.notifications_header))
+            }
+
+            item {
+                SettingsSwitchItem(
+                    title = stringResource(R.string.goal_notification_setting_title),
+                    subtitle = stringResource(R.string.goal_notification_setting_subtitle),
+                    icon = Icons.Default.NotificationsActive,
+                    checked = goalNotificationEnabled,
+                    onCheckedChange = { viewModel.setGoalNotificationEnabled(it) }
+                )
             }
 
             item {
@@ -237,6 +281,21 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     }
                 )
             }
+
+            item {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+            }
+
+            item {
+                SettingsClickableItem(
+                    title = stringResource(R.string.onboarding_restart_title),
+                    subtitle = stringResource(R.string.onboarding_restart_subtitle),
+                    icon = Icons.Default.Refresh,
+                    onClick = {
+                        viewModel.restartOnboarding()
+                    }
+                )
+            }
         }
 
         SnackbarHost(
@@ -263,6 +322,38 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                 showLanguageDialog = false
             },
             onDismiss = { showLanguageDialog = false }
+        )
+    }
+
+    if (showHeightDialog) {
+        BodyMetricDialog(
+            title = stringResource(R.string.edit_height_title),
+            subtitle = stringResource(R.string.edit_height_subtitle),
+            currentValue = userHeightCm,
+            minValue = 100,
+            maxValue = 250,
+            step = 1,
+            onDismiss = { showHeightDialog = false },
+            onConfirm = {
+                viewModel.setUserHeightCm(it)
+                showHeightDialog = false
+            }
+        )
+    }
+
+    if (showWeightDialog) {
+        BodyMetricDialog(
+            title = stringResource(R.string.edit_weight_title),
+            subtitle = stringResource(R.string.edit_weight_subtitle),
+            currentValue = userWeightKg,
+            minValue = 25,
+            maxValue = 300,
+            step = 1,
+            onDismiss = { showWeightDialog = false },
+            onConfirm = {
+                viewModel.setUserWeightKg(it)
+                showWeightDialog = false
+            }
         )
     }
 }
@@ -446,5 +537,143 @@ fun LanguageSelectionDialog(currentLanguage: AppLanguage, onLanguageSelected: (A
                 Text(stringResource(R.string.cancel), fontWeight = FontWeight.Bold)
             }
         }
+    )
+}
+
+@Composable
+fun BodyMetricDialog(
+    title: String,
+    subtitle: String,
+    currentValue: Int,
+    minValue: Int,
+    maxValue: Int,
+    step: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (Int) -> Unit
+) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+
+    var value by remember { mutableIntStateOf(currentValue) }
+    var isEditingManually by remember { mutableStateOf(false) }
+    var manualText by remember { mutableStateOf(value.toString()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    FilledTonalIconButton(
+                        onClick = {
+                            HapticHelper.performButtonHaptic(context, haptic)
+                            value = (value - step).coerceAtLeast(minValue)
+                            manualText = value.toString()
+                        },
+                        modifier = Modifier.size(48.dp),
+                        shape = CircleShape
+                    ) {
+                        Icon(Icons.Default.Remove, contentDescription = "Decrease")
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 8.dp)
+                            .clickable {
+                                HapticHelper.performButtonHaptic(context, haptic)
+                                isEditingManually = true
+                                manualText = value.toString()
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (isEditingManually) {
+                            BasicTextField(
+                                value = manualText,
+                                onValueChange = {
+                                    if (it.length <= 3 && (it.isEmpty() || it.all(Char::isDigit))) {
+                                        manualText = it
+                                        it.toIntOrNull()?.let { parsed ->
+                                            value = parsed.coerceIn(minValue, maxValue)
+                                        }
+                                    }
+                                },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                textStyle = MaterialTheme.typography.displayMedium.copy(
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Black
+                                ),
+                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
+                            )
+                        } else {
+                            Text(
+                                text = "$value",
+                                style = MaterialTheme.typography.displayMedium,
+                                fontWeight = FontWeight.Black,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+
+                    FilledTonalIconButton(
+                        onClick = {
+                            HapticHelper.performButtonHaptic(context, haptic)
+                            value = (value + step).coerceAtMost(maxValue)
+                            manualText = value.toString()
+                        },
+                        modifier = Modifier.size(48.dp),
+                        shape = CircleShape
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Increase")
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    HapticHelper.performButtonHaptic(context, haptic)
+                    val finalValue = (manualText.toIntOrNull() ?: value).coerceIn(minValue, maxValue)
+                    onConfirm(finalValue)
+                },
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            ) {
+                Text(stringResource(R.string.save), fontWeight = FontWeight.Black)
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = {
+                    HapticHelper.performButtonHaptic(context, haptic)
+                    onDismiss()
+                }
+            ) {
+                Text(stringResource(R.string.cancel), fontWeight = FontWeight.Black)
+            }
+        },
+        shape = RoundedCornerShape(28.dp)
     )
 }
