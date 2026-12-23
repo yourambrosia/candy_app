@@ -9,7 +9,7 @@
     <string name="save">Сохранить</string>
     <string name="add_steps_test">Добавить / убавить шаги (Тест)</string>
     <string name="today">Сегодня</string>
-    <string name="of_steps">из %d шагов</string>
+    <string name="of_steps">из %d</string>
     <string name="tab_today">Главная</string>
     <string name="tab_trophies">Трофеи</string>
     <string name="tab_health">Здоровье</string>
@@ -29,7 +29,7 @@
     <string name="dynamic_color_title">Адаптивные цвета (Material You)</string>
     <string name="dynamic_color_subtitle">Адаптировать цвета приложения под обои (Android 12+)</string>
     <string name="floating_bottom_bar_title">Плавающее нижнее меню</string>
-    <string name="floating_bottom_bar_subtitle">Плавающая капсульная панель навигации как на картинке</string>
+    <string name="floating_bottom_bar_subtitle">Плавающая капсульная панель навигации внизу экрана</string>
 
     <!-- Language Settings -->
     <string name="language_setting">Язык</string>
@@ -131,10 +131,10 @@
     <string name="ring_design_setting_subtitle">Готовые стили, цветок на кончике, волна и толщина</string>
     <string name="ring_design_reset">Сброс</string>
     <string name="ring_presets_label">Готовые стили</string>
-    <string name="ring_preset_candy">Candy</string>
-    <string name="ring_preset_pulse">Пульс</string>
-    <string name="ring_preset_bold">Крупная</string>
-    <string name="ring_preset_smooth">Штиль</string>
+    <string name="ring_preset_candy">4 · 10 · 7</string>
+    <string name="ring_preset_pulse">5 · 17 · 7</string>
+    <string name="ring_preset_bold">7 · 21 · 7</string>
+    <string name="ring_preset_smooth">6 · 16 · 9</string>
     <string name="ring_tip_label">Кончик линии</string>
     <string name="ring_wave_height_label">Высота волны</string>
     <string name="ring_wave_count_label">Частота волн</string>

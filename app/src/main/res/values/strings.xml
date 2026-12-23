@@ -9,7 +9,7 @@
     <string name="save">Save</string>
     <string name="add_steps_test">Add / Subtract Steps (Test)</string>
     <string name="today">Today</string>
-    <string name="of_steps">of %d steps</string>
+    <string name="of_steps">of %d</string>
     <string name="tab_today">Home</string>
     <string name="tab_trophies">Trophies</string>
     <string name="tab_health">Health</string>
@@ -131,10 +131,10 @@
     <string name="ring_design_setting_subtitle">Presets, flower tip, wave height, and thickness</string>
     <string name="ring_design_reset">Reset</string>
     <string name="ring_presets_label">Ready-made styles</string>
-    <string name="ring_preset_candy">Candy</string>
-    <string name="ring_preset_pulse">Pulse</string>
-    <string name="ring_preset_bold">Bold Wave</string>
-    <string name="ring_preset_smooth">Smooth</string>
+    <string name="ring_preset_candy">4 · 10 · 7</string>
+    <string name="ring_preset_pulse">5 · 17 · 7</string>
+    <string name="ring_preset_bold">7 · 21 · 7</string>
+    <string name="ring_preset_smooth">6 · 16 · 9</string>
     <string name="ring_tip_label">Line tip</string>
     <string name="ring_wave_height_label">Wave height</string>
     <string name="ring_wave_count_label">Wave count</string>

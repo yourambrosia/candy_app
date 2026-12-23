@@ -481,7 +481,7 @@ class MainViewModel(
     }
 
     fun resetRingDesign() {
-        applyRingPreset(amp = 5f, freq = 17f, stroke = 7f, style = IndicatorStyle.FLOWER_THUMB)
+        applyRingPreset(amp = 5f, freq = 17f, stroke = 7f, style = IndicatorStyle.WAVY_THUMB)
     }
 
     fun setShowDesignTool(show: Boolean) { _showDesignTool.value = show }

@@ -131,7 +131,6 @@ private enum class SetupStep {
     BODY,
     GOAL,
     PERMISSIONS,
-    INTERFACE,
     DONE
 }
 
@@ -158,7 +157,6 @@ fun OnboardingScreen(viewModel: MainViewModel) {
     val initialHeight by viewModel.userHeightCm.collectAsState()
     val initialWeight by viewModel.userWeightKg.collectAsState()
     val initialToday by viewModel.todayEntry.collectAsState()
-    val initialFloatingBar by viewModel.floatingBottomBarEnabled.collectAsState()
     val initialGoalNotif by viewModel.goalNotificationEnabled.collectAsState()
     val initialVibBottom by viewModel.vibrationBottomBar.collectAsState()
     val initialVibTop by viewModel.vibrationTopBar.collectAsState()
@@ -168,10 +166,6 @@ fun OnboardingScreen(viewModel: MainViewModel) {
     var weightKg by rememberSaveable { mutableIntStateOf(initialWeight) }
     var dailyGoal by rememberSaveable { mutableIntStateOf(initialToday?.goal ?: 6000) }
     var goalNotification by rememberSaveable { mutableStateOf(initialGoalNotif) }
-    var floatingBar by rememberSaveable { mutableStateOf(initialFloatingBar) }
-    var vibBottom by rememberSaveable { mutableStateOf(initialVibBottom) }
-    var vibTop by rememberSaveable { mutableStateOf(initialVibTop) }
-    var vibButtons by rememberSaveable { mutableStateOf(initialVibButtons) }
 
     var showLanguageDialog by remember { mutableStateOf(false) }
 
@@ -216,10 +210,10 @@ fun OnboardingScreen(viewModel: MainViewModel) {
                             weightKg = weightKg,
                             goal = dailyGoal,
                             goalNotification = goalNotification,
-                            floatingBar = floatingBar,
-                            vibrationBottomBar = vibBottom,
-                            vibrationTopBar = vibTop,
-                            vibrationButtons = vibButtons
+                            floatingBar = true,
+                            vibrationBottomBar = initialVibBottom,
+                            vibrationTopBar = initialVibTop,
+                            vibrationButtons = initialVibButtons
                         )
                     }
                 )
@@ -455,67 +449,6 @@ fun OnboardingScreen(viewModel: MainViewModel) {
                                 goalNotification = goalNotification,
                                 onGoalNotificationChange = { goalNotification = it }
                             )
-
-                            SetupStep.INTERFACE -> PixelSetupPage(
-                                icon = Icons.Outlined.Tune,
-                                polygon = MaterialShapes.Cookie9Sided,
-                                title = stringResource(R.string.onboarding_interface_title),
-                                subtitle = stringResource(R.string.onboarding_interface_subtitle)
-                            ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Surface(
-                                        shape = RoundedCornerShape(20.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        SettingsSwitchItem(
-                                            title = stringResource(R.string.floating_bottom_bar_title),
-                                            subtitle = stringResource(R.string.floating_bottom_bar_subtitle),
-                                            checked = floatingBar,
-                                            onCheckedChange = { floatingBar = it }
-                                        )
-                                    }
-
-                                    Surface(
-                                        shape = RoundedCornerShape(20.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        SettingsSwitchItem(
-                                            title = stringResource(R.string.vibration_bottom_bar_title),
-                                            subtitle = stringResource(R.string.vibration_bottom_bar_subtitle),
-                                            checked = vibBottom,
-                                            onCheckedChange = { vibBottom = it }
-                                        )
-                                    }
-
-                                    Surface(
-                                        shape = RoundedCornerShape(20.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        SettingsSwitchItem(
-                                            title = stringResource(R.string.vibration_top_bar_title),
-                                            subtitle = stringResource(R.string.vibration_top_bar_subtitle),
-                                            checked = vibTop,
-                                            onCheckedChange = { vibTop = it }
-                                        )
-                                    }
-
-                                    Surface(
-                                        shape = RoundedCornerShape(20.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        SettingsSwitchItem(
-                                            title = stringResource(R.string.vibration_buttons_title),
-                                            subtitle = stringResource(R.string.vibration_buttons_subtitle),
-                                            checked = vibButtons,
-                                            onCheckedChange = { vibButtons = it }
-                                        )
-                                    }
-                                }
-                            }
 
                             else -> Unit
                         }

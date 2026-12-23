@@ -153,7 +153,11 @@ fun FloatingBottomBar(
                                                 pressScales[tapped].snapTo(0.90f)
                                                 pressScales[tapped].animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
                                             }
-                                            tiltPhases[tapped].intValue = (tiltPhases[tapped].intValue + 1) % tiltCycle.size
+                                            if (tapped == currentSelectedTab) {
+                                                tiltPhases[tapped].intValue = (tiltPhases[tapped].intValue + 1) % tiltCycle.size
+                                            } else {
+                                                tiltPhases[tapped].intValue = 0
+                                            }
                                             currentOnTabSelected(tapped)
                                         }
                                     }

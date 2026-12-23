@@ -133,7 +133,7 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 116.dp)
         ) {
-            val appearanceCount = 5
+            val appearanceCount = 4
 
             item {
                 SettingsSectionHeader(stringResource(R.string.theme_setting))
@@ -174,27 +174,12 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
             }
 
             item {
-                val floatingBottomBarEnabled by viewModel.floatingBottomBarEnabled.collectAsState()
-                SettingsSwitchItem(
-                    title = stringResource(R.string.floating_bottom_bar_title),
-                    subtitle = stringResource(R.string.floating_bottom_bar_subtitle),
-                    icon = Icons.Default.Settings,
-                    checked = floatingBottomBarEnabled,
-                    onCheckedChange = { viewModel.setFloatingBottomBarEnabled(it) },
-                    shape = expressiveGroupShape(2, appearanceCount),
-                    badgePolygon = MaterialShapes.Pill,
-                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
-                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-
-            item {
                 SettingsClickableItem(
                     title = stringResource(R.string.ring_design_setting_title),
                     subtitle = stringResource(R.string.ring_design_setting_subtitle),
                     icon = Icons.Default.Tune,
                     onClick = { showRingDesignSheet = true },
-                    shape = expressiveGroupShape(3, appearanceCount),
+                    shape = expressiveGroupShape(2, appearanceCount),
                     badgePolygon = MaterialShapes.Cookie6Sided,
                     badgeColor = MaterialTheme.colorScheme.primaryContainer,
                     badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -212,7 +197,7 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     icon = Icons.Default.Vibration,
                     checked = vibrationEnabled,
                     onCheckedChange = { viewModel.setAllVibrationEnabled(it) },
-                    shape = expressiveGroupShape(4, appearanceCount),
+                    shape = expressiveGroupShape(3, appearanceCount),
                     badgePolygon = MaterialShapes.Cookie7Sided,
                     badgeColor = MaterialTheme.colorScheme.secondaryContainer,
                     badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer

@@ -59,8 +59,6 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToSettings: () -> Unit) {
         }
     }
 
-    val floatingBottomBarEnabled by viewModel.floatingBottomBarEnabled.collectAsState()
-
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
 
@@ -138,23 +136,6 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToSettings: () -> Unit) {
                     }
                 }
             }
-        },
-        bottomBar = {
-            if (!floatingBottomBarEnabled) {
-                NavigationBar {
-                    tabs.forEachIndexed { index, tab ->
-                        NavigationBarItem(
-                            selected = selectedTab == index,
-                            onClick = {
-                                HapticHelper.performBottomBarHaptic(context, haptic)
-                                selectedTab = index
-                            },
-                            icon = { Icon(tab.icon, contentDescription = tab.title) },
-                            label = { Text(tab.title, style = MaterialTheme.typography.labelLarge) }
-                        )
-                    }
-                }
-            }
         }
     ) { padding ->
         Box(
@@ -175,10 +156,7 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToSettings: () -> Unit) {
                 label = "bottom_bar_tab_switch",
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(
-                        top = padding.calculateTopPadding(),
-                        bottom = if (floatingBottomBarEnabled) 0.dp else padding.calculateBottomPadding()
-                    )
+                    .padding(top = padding.calculateTopPadding())
             ) { targetTab ->
                 when (targetTab) {
                     0 -> TodayScreen(
@@ -194,15 +172,13 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToSettings: () -> Unit) {
                 }
             }
 
-            if (floatingBottomBarEnabled) {
-                FloatingBottomBar(
-                    tabs = tabs,
-                    selectedTab = selectedTab,
-                    onTabSelected = { selectedTab = it },
-                    visible = bottomBarVisible,
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                )
-            }
+            FloatingBottomBar(
+                tabs = tabs,
+                selectedTab = selectedTab,
+                onTabSelected = { selectedTab = it },
+                visible = bottomBarVisible,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     }
 }

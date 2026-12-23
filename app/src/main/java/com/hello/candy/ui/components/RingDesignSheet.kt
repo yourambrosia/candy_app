@@ -98,34 +98,34 @@ fun RingDesignSheet(
         listOf(
             RingPreset(
                 titleRes = R.string.ring_preset_candy,
-                amp = 5f,
-                freq = 17f,
+                amp = 4f,
+                freq = 10f,
                 stroke = 7f,
-                style = IndicatorStyle.FLOWER_THUMB,
+                style = IndicatorStyle.WAVY_THUMB,
                 polygon = MaterialShapes.Sunny
             ),
             RingPreset(
                 titleRes = R.string.ring_preset_pulse,
-                amp = 8f,
-                freq = 26f,
-                stroke = 6f,
-                style = IndicatorStyle.FLOWER_THUMB,
+                amp = 5f,
+                freq = 17f,
+                stroke = 7f,
+                style = IndicatorStyle.WAVY_THUMB,
                 polygon = MaterialShapes.Cookie9Sided
             ),
             RingPreset(
                 titleRes = R.string.ring_preset_bold,
-                amp = 11f,
-                freq = 12f,
-                stroke = 10f,
+                amp = 7f,
+                freq = 21f,
+                stroke = 7f,
                 style = IndicatorStyle.WAVY_THUMB,
                 polygon = MaterialShapes.Clover4Leaf
             ),
             RingPreset(
                 titleRes = R.string.ring_preset_smooth,
-                amp = 0f,
-                freq = 17f,
-                stroke = 8f,
-                style = IndicatorStyle.STATIC_THUMB,
+                amp = 6f,
+                freq = 16f,
+                stroke = 9f,
+                style = IndicatorStyle.WAVY_THUMB,
                 polygon = MaterialShapes.Circle
             )
         )
@@ -206,7 +206,7 @@ fun RingDesignSheet(
                         amplitude = waveAmp.dp,
                         frequency = waveFreq,
                         resolution = waveRes,
-                        indicatorStyle = indicatorStyle
+                        indicatorStyle = IndicatorStyle.WAVY_THUMB
                     )
                     Text(
                         text = "7 200",
@@ -254,80 +254,7 @@ fun RingDesignSheet(
                 }
             }
 
-            // Tip selector chips
-            Text(
-                text = stringResource(R.string.ring_tip_label),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                val tipOptions = listOf(
-                    IndicatorStyle.FLOWER_THUMB to stringResource(R.string.style_flower),
-                    IndicatorStyle.WAVY_THUMB to stringResource(R.string.style_wavy),
-                    IndicatorStyle.STATIC_THUMB to stringResource(R.string.style_static),
-                    IndicatorStyle.GAP to stringResource(R.string.style_none)
-                )
-                tipOptions.forEach { (style, label) ->
-                    val isSelected = indicatorStyle == style
-                    val cornerRadius by animateDpAsState(
-                        targetValue = if (isSelected) 10.dp else 18.dp,
-                        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
-                        label = "tipCorner_$style"
-                    )
-                    val bgColor by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        animationSpec = tween(180),
-                        label = "tipBg_$style"
-                    )
-                    val fgColor by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        animationSpec = tween(180),
-                        label = "tipFg_$style"
-                    )
-                    val chipScale = remember { Animatable(1f) }
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(40.dp)
-                            .graphicsLayer {
-                                scaleX = chipScale.value
-                                scaleY = chipScale.value
-                            }
-                            .clip(RoundedCornerShape(cornerRadius))
-                            .background(bgColor)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) {
-                                HapticHelper.performButtonHaptic(context, haptic)
-                                scope.launch {
-                                    chipScale.snapTo(0.92f)
-                                    chipScale.animateTo(1f, spring(dampingRatio = 0.48f, stiffness = Spring.StiffnessMedium))
-                                }
-                                viewModel.updateIndicatorStyle(style)
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = label,
-                            color = fgColor,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 4.dp)
-                        )
-                    }
-                }
-            }
-
-            // Fine-tuning sliders
+            // Fine-tuning sliders (Wave tip always active)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),

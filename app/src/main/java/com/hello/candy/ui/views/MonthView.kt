@@ -27,9 +27,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -459,7 +459,7 @@ fun MonthView(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Box(modifier = Modifier.weight(1f)) {
-                                MetricChip(Icons.Outlined.Place, stringResource(R.string.km), String.format(Locale.US, "%.1f", selKm), MaterialTheme.colorScheme.onSurface)
+                                MetricChip(Icons.Filled.Place, stringResource(R.string.km), String.format(Locale.US, "%.1f", selKm), MaterialTheme.colorScheme.onSurface)
                             }
                             Box(modifier = Modifier.weight(1f)) {
                                 val (timeVal, timeLabel) = if (selMinutes >= 60) {
@@ -467,10 +467,10 @@ fun MonthView(
                                 } else {
                                     "$selMinutes" to stringResource(R.string.time)
                                 }
-                                MetricChip(Icons.Outlined.Schedule, timeLabel, timeVal, MaterialTheme.colorScheme.onSurface)
+                                MetricChip(Icons.Filled.Schedule, timeLabel, timeVal, MaterialTheme.colorScheme.onSurface)
                             }
                             Box(modifier = Modifier.weight(1f)) {
-                                MetricChip(Icons.Outlined.LocalFireDepartment, stringResource(R.string.calories), String.format(Locale.US, "%.0f", selKcal), MaterialTheme.colorScheme.onSurface)
+                                MetricChip(Icons.Filled.LocalFireDepartment, stringResource(R.string.calories), String.format(Locale.US, "%.0f", selKcal), MaterialTheme.colorScheme.onSurface)
                             }
                         }
                     }
@@ -498,13 +498,13 @@ fun MonthView(
                     }
 
                     Box(modifier = Modifier.weight(1f)) {
-                        MetricChip(Icons.Outlined.Place, stringResource(R.string.km), String.format(Locale.US, "%.1f", km), MaterialTheme.colorScheme.onSurface)
+                        MetricChip(Icons.Filled.Place, stringResource(R.string.km), String.format(Locale.US, "%.1f", km), MaterialTheme.colorScheme.onSurface)
                     }
                     Box(modifier = Modifier.weight(1f)) {
-                        MetricChip(Icons.Outlined.Schedule, stringResource(R.string.hours), hoursFormatted, MaterialTheme.colorScheme.onSurface)
+                        MetricChip(Icons.Filled.Schedule, stringResource(R.string.hours), hoursFormatted, MaterialTheme.colorScheme.onSurface)
                     }
                     Box(modifier = Modifier.weight(1f)) {
-                        MetricChip(Icons.Outlined.LocalFireDepartment, stringResource(R.string.calories), String.format(Locale.US, "%.0f", kcal), MaterialTheme.colorScheme.onSurface)
+                        MetricChip(Icons.Filled.LocalFireDepartment, stringResource(R.string.calories), String.format(Locale.US, "%.0f", kcal), MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }

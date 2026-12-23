@@ -20,9 +20,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -279,7 +279,7 @@ fun WeekView(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Box(modifier = Modifier.weight(1f)) {
-                    MetricChip(Icons.Outlined.Place, stringResource(R.string.km), String.format(Locale.US, "%.1f", km), MaterialTheme.colorScheme.onSurface)
+                    MetricChip(Icons.Filled.Place, stringResource(R.string.km), String.format(Locale.US, "%.1f", km), MaterialTheme.colorScheme.onSurface)
                 }
                 Box(modifier = Modifier.weight(1f)) {
                     val (timeVal, timeLabel) = if (minutes >= 60) {
@@ -287,10 +287,10 @@ fun WeekView(
                     } else {
                         "$minutes" to stringResource(R.string.time)
                     }
-                    MetricChip(Icons.Outlined.Schedule, timeLabel, timeVal, MaterialTheme.colorScheme.onSurface)
+                    MetricChip(Icons.Filled.Schedule, timeLabel, timeVal, MaterialTheme.colorScheme.onSurface)
                 }
                 Box(modifier = Modifier.weight(1f)) {
-                    MetricChip(Icons.Outlined.LocalFireDepartment, stringResource(R.string.calories), String.format(Locale.US, "%.0f", kcal), MaterialTheme.colorScheme.onSurface)
+                    MetricChip(Icons.Filled.LocalFireDepartment, stringResource(R.string.calories), String.format(Locale.US, "%.0f", kcal), MaterialTheme.colorScheme.onSurface)
                 }
             }
         }

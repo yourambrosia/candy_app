@@ -14,9 +14,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -54,17 +54,17 @@ fun MetricChip(
     val scope = rememberCoroutineScope()
 
     val (polygon, badgeBg, badgeFg) = when (icon) {
-        Icons.Outlined.Place -> Triple(
+        Icons.Filled.Place -> Triple(
             MaterialShapes.Clover4Leaf,
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer
         )
-        Icons.Outlined.Schedule -> Triple(
+        Icons.Filled.Schedule -> Triple(
             MaterialShapes.Cookie6Sided,
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer
         )
-        Icons.Outlined.LocalFireDepartment -> Triple(
+        Icons.Filled.LocalFireDepartment -> Triple(
             MaterialShapes.Sunny,
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer

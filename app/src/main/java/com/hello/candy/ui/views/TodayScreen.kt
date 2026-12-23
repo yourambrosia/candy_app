@@ -18,9 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -37,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.hello.candy.R
 import com.hello.candy.data.LocationPoint
 import com.hello.candy.data.StepMetrics
+import com.hello.candy.ui.IndicatorStyle
 import com.hello.candy.ui.MainViewModel
 import com.hello.candy.ui.components.DailyWalkingTimeChart
 import com.hello.candy.ui.components.ExpressiveCircularProgress
@@ -127,8 +125,8 @@ fun TodayScreen(
         when (targetIdx) {
             0 -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 116.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 112.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                     item {
                         val currentSteps = todayEntry?.steps ?: 0
@@ -147,12 +145,12 @@ fun TodayScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(320.dp),
+                                .height(286.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(284.dp)
+                                    .size(268.dp)
                                     .combinedClickable(
                                         interactionSource = remember { MutableInteractionSource() },
                                         indication = null,
@@ -174,7 +172,7 @@ fun TodayScreen(
                                         val actual = currentSteps.toFloat() / currentGoal
                                         if (actual <= 0.015f) 0.015f else actual
                                     },
-                                    modifier = Modifier.size(280.dp).graphicsLayer(),
+                                    modifier = Modifier.size(264.dp).graphicsLayer(),
                                     isWalking = isWalking,
                                     isPaused = isPaused,
                                     color = if (isPaused) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
@@ -183,7 +181,7 @@ fun TodayScreen(
                                     amplitude = waveAmp.dp,
                                     frequency = waveFreq,
                                     resolution = waveRes,
-                                    indicatorStyle = indicatorStyle
+                                    indicatorStyle = IndicatorStyle.WAVY_THUMB
                                 )
 
                                 // Centered Rolling Counter inside Circle (tap when goal met to replay confetti, long-press to customize ring)
@@ -274,13 +272,13 @@ fun TodayScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Box(modifier = Modifier.weight(1f)) {
-                                MetricChip(Icons.Outlined.Place, stringResource(R.string.km), String.format(Locale.US, "%.1f", km), MaterialTheme.colorScheme.onSurface)
+                                MetricChip(Icons.Filled.Place, stringResource(R.string.km), String.format(Locale.US, "%.1f", km), MaterialTheme.colorScheme.onSurface)
                             }
                             Box(modifier = Modifier.weight(1f)) {
-                                MetricChip(Icons.Outlined.Schedule, stringResource(R.string.time), "$minutes", MaterialTheme.colorScheme.onSurface)
+                                MetricChip(Icons.Filled.Schedule, stringResource(R.string.time), "$minutes", MaterialTheme.colorScheme.onSurface)
                             }
                             Box(modifier = Modifier.weight(1f)) {
-                                MetricChip(Icons.Outlined.LocalFireDepartment, stringResource(R.string.calories), String.format(Locale.US, "%.0f", kcal), MaterialTheme.colorScheme.onSurface)
+                                MetricChip(Icons.Filled.LocalFireDepartment, stringResource(R.string.calories), String.format(Locale.US, "%.0f", kcal), MaterialTheme.colorScheme.onSurface)
                             }
                         }
                     }
