@@ -3,6 +3,9 @@
   <h1>Candy</h1>
   <p><b>Offline Material 3 Expressive step counter & adaptive Material You widget for Android</b></p>
   <p>
+    <b>English</b> • <a href="README.ru.md">Русский</a>
+  </p>
+  <p>
     <a href="https://github.com/yourambrosia/candy_app/actions/workflows/build.yml">
       <img src="https://github.com/yourambrosia/candy_app/actions/workflows/build.yml/badge.svg" alt="Android CI" />
     </a>
@@ -16,8 +19,6 @@
   </p>
   <p>
     <a href="https://github.com/yourambrosia/candy_app/releases/latest"><b>Download Latest APK</b></a>
-    &nbsp;•&nbsp;
-    Supports <a href="https://obtainium.imranr.dev/"><b>Obtainium</b></a> auto-updates
   </p>
 </div>
 
@@ -45,17 +46,6 @@
 - **One Adaptive Home-Screen Widget:** Built with Jetpack Glance (`SizeMode.Exact`) — automatically transforms across `1×1`, `1×2`, `2×1`, `2×2`, `2×3`, `3×3`, `4×1`, and `4×2` grid sizes as you resize it, using Material You colors.
 - **100% Private & Offline:** No accounts, no tracking, zero `INTERNET` permission — all step data stays on your device, with one-tap JSON backup & restore.
 - **Languages:** English & Русский.
-
----
-
-## Возможности (RU)
-
-- **Стиль Android 16 Material 3 Expressive:** живые пружинные анимации, адаптивные цвета от обоев (Material You), заполненные иконки, плавающая нижняя панель со случайными фигурами при нажатии и проведением пальцем как на iOS.
-- **4 пресета кольца шагов:** выберите один из 4 стилей волнистого кольца при первой настройке или в любой момент в *Настройки → Стиль кольца*.
-- **Мастер первой настройки:** приветственный экран в стиле Google Pixel с физикой прыгающих фигур, выбором темы, цели, роста/веса и стиля кольца.
-- **Статистика и графики:** подсчёт шагов через встроенный датчик телефона в фоне, график активности по часам, недельный обзор и перелистывание месяцев за год.
-- **Трофеи и единый адаптивный виджет:** достижения за рекорды с волнистым прогрессом и **один** виджет на рабочий стол (Jetpack Glance), который сам меняет раскладку при растягивании под любой размер (`1×1`, `1×2`, `2×1`, `2×2`, `2×3`, `3×3`, `4×1`, `4×2`).
-- **100% офлайн и приватность:** без доступа к интернету и аккаунтов; данные хранятся только у вас, а резервную копию можно сохранить в JSON-файл.
 
 ---
 
