@@ -55,24 +55,23 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.filled.AccessibilityNew
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.AccessibilityNew
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.DonutLarge
-import androidx.compose.material.icons.outlined.EmojiEvents
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.PauseCircle
-import androidx.compose.material.icons.outlined.Sensors
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.SwipeLeft
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.WavingHand
-import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.filled.DonutLarge
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PauseCircle
+import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.SwipeLeft
+import androidx.compose.material.icons.filled.WavingHand
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
@@ -237,24 +236,24 @@ fun OnboardingScreen(viewModel: MainViewModel) {
                     ) { targetIdx ->
                         when (steps[targetIdx.coerceIn(1, steps.lastIndex - 1)]) {
                             SetupStep.HOW_IT_WORKS -> PixelSetupPage(
-                                icon = Icons.AutoMirrored.Outlined.DirectionsWalk,
+                                icon = Icons.AutoMirrored.Filled.DirectionsWalk,
                                 polygon = MaterialShapes.Cookie4Sided,
                                 title = stringResource(R.string.onboarding_how_title),
                                 subtitle = stringResource(R.string.onboarding_how_subtitle)
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                                     FeatureRow(
-                                        icon = Icons.Outlined.Sensors,
+                                        icon = Icons.Filled.Sensors,
                                         title = stringResource(R.string.onboarding_how_sensor_title),
                                         text = stringResource(R.string.onboarding_how_sensor_text)
                                     )
                                     FeatureRow(
-                                        icon = Icons.Outlined.DonutLarge,
+                                        icon = Icons.Filled.DonutLarge,
                                         title = stringResource(R.string.onboarding_how_ring_title),
                                         text = stringResource(R.string.onboarding_how_ring_text)
                                     )
                                     FeatureRow(
-                                        icon = Icons.Outlined.PauseCircle,
+                                        icon = Icons.Filled.PauseCircle,
                                         title = stringResource(R.string.onboarding_how_pause_title),
                                         text = stringResource(R.string.onboarding_how_pause_text)
                                     )
@@ -262,29 +261,29 @@ fun OnboardingScreen(viewModel: MainViewModel) {
                             }
 
                             SetupStep.FEATURES -> PixelSetupPage(
-                                icon = Icons.Outlined.AutoAwesome,
+                                icon = Icons.Filled.AutoAwesome,
                                 polygon = MaterialShapes.Clover4Leaf,
                                 title = stringResource(R.string.onboarding_features_title),
                                 subtitle = stringResource(R.string.onboarding_features_subtitle)
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                                     FeatureRow(
-                                        icon = Icons.Outlined.SwipeLeft,
+                                        icon = Icons.Filled.SwipeLeft,
                                         title = stringResource(R.string.onboarding_feat_stats_title),
                                         text = stringResource(R.string.onboarding_feat_stats_text)
                                     )
                                     FeatureRow(
-                                        icon = Icons.Outlined.EmojiEvents,
+                                        icon = Icons.Filled.EmojiEvents,
                                         title = stringResource(R.string.onboarding_feat_trophies_title),
                                         text = stringResource(R.string.onboarding_feat_trophies_text)
                                     )
                                     FeatureRow(
-                                        icon = Icons.Outlined.Widgets,
+                                        icon = Icons.Filled.Widgets,
                                         title = stringResource(R.string.onboarding_feat_widgets_title),
                                         text = stringResource(R.string.onboarding_feat_widgets_text)
                                     )
                                     FeatureRow(
-                                        icon = Icons.Outlined.Lock,
+                                        icon = Icons.Filled.Lock,
                                         title = stringResource(R.string.onboarding_feat_privacy_title),
                                         text = stringResource(R.string.onboarding_feat_privacy_text)
                                     )
@@ -292,7 +291,7 @@ fun OnboardingScreen(viewModel: MainViewModel) {
                             }
 
                             SetupStep.THEME -> PixelSetupPage(
-                                icon = Icons.Outlined.Palette,
+                                icon = Icons.Filled.Palette,
                                 polygon = MaterialShapes.Sunny,
                                 title = stringResource(R.string.onboarding_theme_title),
                                 subtitle = stringResource(R.string.onboarding_theme_subtitle)
@@ -314,7 +313,7 @@ fun OnboardingScreen(viewModel: MainViewModel) {
                             }
 
                             SetupStep.RING_STYLE -> PixelSetupPage(
-                                icon = Icons.Outlined.DonutLarge,
+                                icon = Icons.Filled.DonutLarge,
                                 polygon = MaterialShapes.Cookie6Sided,
                                 title = stringResource(R.string.onboarding_ring_title),
                                 subtitle = stringResource(R.string.onboarding_ring_subtitle)
@@ -333,31 +332,37 @@ fun OnboardingScreen(viewModel: MainViewModel) {
                                         amplitude = waveAmp.dp,
                                         frequency = waveFreq,
                                         resolution = waveRes,
-                                        indicatorStyle = indicatorStyle
+                                        indicatorStyle = IndicatorStyle.WAVY_THUMB
                                     )
                                 }
 
                                 Spacer(modifier = Modifier.height(24.dp))
 
-                                val styleOptions = listOf(
-                                    IndicatorStyle.FLOWER_THUMB to stringResource(R.string.style_flower),
-                                    IndicatorStyle.WAVY_THUMB to stringResource(R.string.style_wavy),
-                                    IndicatorStyle.STATIC_THUMB to stringResource(R.string.style_static),
-                                    IndicatorStyle.GAP to stringResource(R.string.style_none)
+                                val presets = listOf(
+                                    Triple(4f, 10f, 7f) to stringResource(R.string.preset_first),
+                                    Triple(5f, 17f, 7f) to stringResource(R.string.preset_second),
+                                    Triple(7f, 21f, 7f) to stringResource(R.string.preset_third),
+                                    Triple(6f, 16f, 9f) to stringResource(R.string.preset_fourth)
                                 )
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    styleOptions.forEach { (styleOption, label) ->
+                                    presets.forEach { (params, label) ->
+                                        val (pAmp, pFreq, pStroke) = params
+                                        val isSelected = kotlin.math.abs(waveAmp - pAmp) < 0.5f &&
+                                            kotlin.math.abs(waveFreq - pFreq) < 0.5f &&
+                                            kotlin.math.abs(ringStrokeWidth - pStroke) < 0.5f
                                         OptionRadioSurface(
                                             label = label,
-                                            selected = indicatorStyle == styleOption,
-                                            onClick = { viewModel.updateIndicatorStyle(styleOption) }
+                                            selected = isSelected,
+                                            onClick = {
+                                                viewModel.applyRingPreset(pAmp, pFreq, pStroke, IndicatorStyle.WAVY_THUMB)
+                                            }
                                         )
                                     }
                                 }
                             }
 
                             SetupStep.BODY -> PixelSetupPage(
-                                icon = Icons.Outlined.AccessibilityNew,
+                                icon = Icons.Filled.AccessibilityNew,
                                 polygon = MaterialShapes.Pentagon,
                                 title = stringResource(R.string.onboarding_body_title),
                                 subtitle = stringResource(R.string.onboarding_body_subtitle)
@@ -405,7 +410,7 @@ fun OnboardingScreen(viewModel: MainViewModel) {
                             }
 
                             SetupStep.GOAL -> PixelSetupPage(
-                                icon = Icons.Outlined.Flag,
+                                icon = Icons.Filled.Flag,
                                 polygon = MaterialShapes.Gem,
                                 title = stringResource(R.string.onboarding_goal_title),
                                 subtitle = stringResource(R.string.onboarding_goal_subtitle)
@@ -672,7 +677,7 @@ private fun WavingHandIcon() {
         label = "wave_angle"
     )
     Icon(
-        imageVector = Icons.Outlined.WavingHand,
+        imageVector = Icons.Filled.WavingHand,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier
@@ -820,7 +825,7 @@ private fun WelcomeStep(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Outlined.Language,
+                            imageVector = Icons.Filled.Language,
                             contentDescription = stringResource(R.string.language_setting),
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(24.dp)
@@ -910,7 +915,7 @@ private fun PermissionsStep(
     val missing = needed.filter { grantedState[it] != true }
 
     PixelSetupPage(
-        icon = Icons.Outlined.Shield,
+        icon = Icons.Filled.Shield,
         polygon = MaterialShapes.Puffy,
         title = stringResource(R.string.onboarding_permissions_title),
         subtitle = stringResource(R.string.onboarding_permissions_subtitle)
@@ -927,9 +932,9 @@ private fun PermissionsStep(
                     val isGranted = grantedState[perm] == true
                     val isActivity = perm == Manifest.permission.ACTIVITY_RECOGNITION
                     val permIcon = if (isActivity) {
-                        Icons.AutoMirrored.Outlined.DirectionsWalk
+                        Icons.AutoMirrored.Filled.DirectionsWalk
                     } else {
-                        Icons.Outlined.Notifications
+                        Icons.Filled.Notifications
                     }
                     val permTitle = if (isActivity) {
                         stringResource(R.string.onboarding_perm_activity_title)

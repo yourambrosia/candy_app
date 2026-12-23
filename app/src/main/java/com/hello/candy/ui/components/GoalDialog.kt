@@ -35,13 +35,11 @@ fun GoalDialog(currentGoal: Int, onDismiss: () -> Unit, onConfirm: (Int, Int) ->
     val haptic = LocalHapticFeedback.current
 
     var goalValue by remember { mutableIntStateOf(currentGoal) }
-    var testStepsText by remember { mutableStateOf("0") }
     var isEditingManually by remember { mutableStateOf(false) }
     var manualGoalText by remember { mutableStateOf(goalValue.toString()) }
 
     val titleText = stringResource(R.string.adjust_goal)
     val subtitleText = stringResource(R.string.set_goal)
-    val addTestText = stringResource(R.string.add_steps_test)
     val saveText = stringResource(R.string.save)
     val cancelText = stringResource(R.string.cancel)
 
@@ -136,31 +134,13 @@ fun GoalDialog(currentGoal: Int, onDismiss: () -> Unit, onConfirm: (Int, Int) ->
                         Icon(Icons.Default.Add, contentDescription = "Increase")
                     }
                 }
-
-                if (com.hello.candy.BuildConfig.DEBUG) {
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    OutlinedTextField(
-                        value = testStepsText,
-                        onValueChange = {
-                            if (it.isEmpty() || it == "-" || it.toIntOrNull() != null) {
-                                testStepsText = it
-                            }
-                        },
-                        label = { Text(addTestText, fontWeight = FontWeight.Bold) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                        textStyle = LocalTextStyle.current.copy(fontWeight = FontWeight.Bold)
-                    )
-                }
             }
         },
         confirmButton = {
             Button(
                 onClick = {
                     HapticHelper.performButtonHaptic(context, haptic)
-                    onConfirm(goalValue.coerceIn(500, 99999), testStepsText.toIntOrNull() ?: 0)
+                    onConfirm(goalValue.coerceIn(500, 99999), 0)
                 },
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)

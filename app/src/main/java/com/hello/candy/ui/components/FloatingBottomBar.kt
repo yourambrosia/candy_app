@@ -80,8 +80,24 @@ fun FloatingBottomBar(
         listOf(
             MaterialShapes.Cookie9Sided,
             MaterialShapes.Sunny,
-            MaterialShapes.Clover4Leaf
+            MaterialShapes.Clover4Leaf,
+            MaterialShapes.Cookie6Sided,
+            MaterialShapes.Cookie7Sided,
+            MaterialShapes.Gem,
+            MaterialShapes.Pentagon
         )
+    }
+    val tabShapeIndices = remember(tabs.size) {
+        MutableList(tabs.size) { i -> mutableIntStateOf(i % tabShapes.size) }
+    }
+
+    fun pickRandomShapeForTab(index: Int) {
+        val current = tabShapeIndices[index].intValue
+        var next = tabShapes.indices.random()
+        if (tabShapes.size > 1 && next == current) {
+            next = (current + 1 + kotlin.random.Random.nextInt(tabShapes.size - 1)) % tabShapes.size
+        }
+        tabShapeIndices[index].intValue = next
     }
 
     Box(
@@ -158,6 +174,7 @@ fun FloatingBottomBar(
                                             } else {
                                                 tiltPhases[tapped].intValue = 0
                                             }
+                                            pickRandomShapeForTab(tapped)
                                             currentOnTabSelected(tapped)
                                         }
                                     }
@@ -171,6 +188,7 @@ fun FloatingBottomBar(
                                     val hovered = hitTabIndex(change.position.x)
                                     if (hovered != null && hovered != currentSelectedTab) {
                                         HapticHelper.performBottomBarHaptic(context, haptic)
+                                        pickRandomShapeForTab(hovered)
                                         currentOnTabSelected(hovered)
                                     }
                                 }
@@ -206,7 +224,7 @@ fun FloatingBottomBar(
                         animationSpec = spring(dampingRatio = 0.48f, stiffness = Spring.StiffnessMedium),
                         label = "tabTilt_$index"
                     )
-                    val badgeShape = tabShapes[index % tabShapes.size].toShape()
+                    val badgeShape = tabShapes[tabShapeIndices[index].intValue].toShape()
 
                     LaunchedEffect(isSelected) {
                         if (isSelected) {

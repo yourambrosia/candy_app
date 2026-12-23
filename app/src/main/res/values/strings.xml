@@ -23,6 +23,7 @@
 
     <!-- Appearance / Theme -->
     <string name="theme_setting">Appearance</string>
+    <string name="theme_item_title">Theme</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_system">System Default</string>
@@ -63,9 +64,16 @@
     <string name="vibration_buttons_subtitle">Vibration when pressing buttons, switches, and dialogs</string>
 
     <!-- Widgets -->
-    <string name="widget_pill_name">Steps: Progress Pill</string>
+    <string name="widget_pill_name">Steps: Compact</string>
     <string name="widget_circular_name">Steps: Activity Ring</string>
-    <string name="widget_weekly_name">Steps: Weekly History</string>
+    <string name="widget_weekly_name">Steps: Weekly Chart</string>
+    <string name="widget_this_week_name">Steps: This Week</string>
+    <string name="widget_minimal_name">Steps: Minimal</string>
+    <string name="widget_this_week">This Week</string>
+    <string name="widget_avg_short">Avg %1$s</string>
+    <string name="widget_total_today_caps">TOTAL TODAY</string>
+    <string name="widget_7d_avg_caps">7-DAY AVERAGE</string>
+    <string name="widget_goal_colon">Goal: %1$s</string>
 
     <!-- Permissions -->
     <string name="permission_required_title">Permission required</string>
@@ -157,7 +165,7 @@
     <string name="unit_kcal">kcal</string>
     <string name="unit_min">min</string>
     <string name="week_total_steps">7-day total: %1$s steps</string>
-    <string name="goal_reached">Goal reached! 🎉</string>
+    <string name="goal_reached">Goal reached!</string>
     <string name="remaining_to_go">%1$s to go</string>
     <string name="done_emoji">Done 🎉</string>
     <string name="remaining_left">%1$s left</string>
@@ -198,7 +206,7 @@
     <string name="goal_notification_setting_title">Goal Reached Alert</string>
     <string name="goal_notification_setting_subtitle">Congratulate me when I reach my daily step goal</string>
     <string name="goal_notification_channel_name">Daily Goal Alerts</string>
-    <string name="goal_notification_title">Daily goal reached! 🎉</string>
+    <string name="goal_notification_title">Daily goal reached!</string>
     <string name="goal_notification_body">Great job! You walked %1$d steps today.</string>
 
     <string name="profile_metrics_header">Body Parameters</string>
@@ -265,6 +273,10 @@
     <string name="onboarding_feat_privacy_text">No internet, no accounts. Data stays on your phone; make a backup in Settings.</string>
     <string name="onboarding_ring_title">Ring style</string>
     <string name="onboarding_ring_subtitle">Choose how the progress ring looks</string>
+    <string name="preset_first">First</string>
+    <string name="preset_second">Second</string>
+    <string name="preset_third">Third</string>
+    <string name="preset_fourth">Fourth</string>
 
     <!-- About -->
     <string name="about_header">About</string>

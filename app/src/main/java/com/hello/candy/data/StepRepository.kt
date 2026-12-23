@@ -14,9 +14,7 @@ import java.time.format.DateTimeFormatter
 
 import androidx.glance.appwidget.updateAll
 import com.hello.candy.service.GoalNotificationHelper
-import com.hello.candy.widget.CircularStepWidget
 import com.hello.candy.widget.StepWidget
-import com.hello.candy.widget.WeeklyStepWidget
 import com.hello.candy.widget.WidgetDataCache
 import com.hello.candy.widget.WidgetLocaleHelper
 import com.hello.candy.widget.DayData
@@ -29,8 +27,6 @@ class StepRepository(private val dao: StepDao, private val context: Context) {
         runCatching {
             syncFastCache()
             StepWidget().updateAll(context)
-            CircularStepWidget().updateAll(context)
-            WeeklyStepWidget().updateAll(context)
         }
     }
 

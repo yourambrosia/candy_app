@@ -1,196 +1,525 @@
 /**
  * StepWidget.kt
- * 
- * Home screen widget that adapts to any launcher grid size (1x1, 2x1, 2x2, 3x2, 4x1, 4x2, 3x3, 4x4, etc.)
- * and provides a responsive view of the user's daily steps and activity progress.
+ *
+ * Single adaptive Material You home screen widget that transforms across
+ * 1x1, 1x2, 2x1, 2x2, 2x3, 3x3, 4x1, and 4x2 grid sizes using SizeMode.Exact.
  */
 package com.hello.candy.widget
 
 import android.content.Context
-import com.hello.candy.R
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.*
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.GlanceTheme
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalSize
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
-import androidx.glance.layout.*
-import androidx.glance.GlanceTheme
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.hello.candy.MainActivity
-import com.hello.candy.data.StepDatabase
+import com.hello.candy.R
 import com.hello.candy.data.StepMetrics
-import com.hello.candy.data.StepRepository
-import kotlinx.coroutines.flow.first
 import java.util.Locale
 
 class StepWidget : GlanceAppWidget() {
 
-    // SizeMode.Exact delivers the exact widget dimensions when resized across any grid size
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val cached = WidgetDataCache.getTodayData(context)
-        var steps = cached.steps
-        var goal = cached.goal
-
-        if (!cached.isInitialized) {
-            val database = StepDatabase.getDatabase(context)
-            val repository = StepRepository(database.stepDao(), context)
-            val todayEntry = repository.getTodayEntry()
-            steps = todayEntry.steps
-            goal = todayEntry.goal
-        }
-
-        val progressRatio = (steps.toFloat() / goal.coerceAtLeast(1)).coerceIn(0f, 1f)
+        val snapshot = WidgetMaterialYou.loadTodayAndWeek(context)
+        val colors = WidgetMaterialYou.resolveColors(context)
         val res = WidgetLocaleHelper.localizedContext(context)
 
         provideContent {
             GlanceTheme {
-                StepWidgetContent(
-                    steps = steps,
-                    goal = goal,
-                    progressRatio = progressRatio,
-                    res = res
-                )
+                AdaptiveStepWidgetContent(snapshot, colors, res)
             }
         }
     }
 }
 
 @Composable
-private fun StepWidgetContent(
-    steps: Int,
-    goal: Int,
-    progressRatio: Float,
-    res: android.content.Context
+private fun AdaptiveStepWidgetContent(
+    snapshot: WidgetSnapshot,
+    colors: MaterialYouWidgetColors,
+    res: Context
 ) {
     val size = LocalSize.current
-    val width = size.width
-    val height = size.height
+    val isNarrow = size.width < 115.dp
+    val isCompactHeight = size.height < 105.dp
+    val isWide = size.width >= 220.dp
+    val isTall = size.height >= 215.dp
 
-    val isCompactHeight = height < 105.dp
-    val isNarrow = width < 115.dp
-    val isUltraCompact = isNarrow && isCompactHeight
-    val isTall = height >= 260.dp // Height > 3 rows (e.g. 3x4, 4x4)
-
-    val cardPadding = if (isUltraCompact || isNarrow) 10.dp else if (isCompactHeight) 12.dp else 16.dp
-    val cardRadius = if (isUltraCompact) 18.dp else if (isTall) 28.dp else 24.dp
-    val contentWidth = (width - (cardPadding * 2)).coerceAtLeast(20.dp)
+    val containerPadding = when {
+        isNarrow && isCompactHeight -> 6.dp
+        isCompactHeight || isNarrow -> 10.dp
+        else -> 14.dp
+    }
 
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
             .clickable(actionStartActivity<MainActivity>())
             .background(GlanceTheme.colors.widgetBackground)
-            .cornerRadius(cardRadius)
-            .padding(cardPadding)
+            .cornerRadius(24.dp)
+            .padding(containerPadding),
+        contentAlignment = Alignment.Center
     ) {
         when {
-            // 1x1 Ultra Compact (< 115dp x < 105dp)
-            isUltraCompact -> {
-                UltraCompactLayout(
-                    steps = steps,
-                    progressRatio = progressRatio,
-                    contentWidth = contentWidth
-                )
-            }
-            // 2x1 / 3x1 / 4x1 / 5x1 Horizontal Banner (< 105dp height)
-            isCompactHeight -> {
-                HorizontalBannerLayout(
-                    steps = steps,
-                    goal = goal,
-                    progressRatio = progressRatio,
-                    contentWidth = contentWidth,
-                    res = res
-                )
-            }
-            // 1x2 / 1x3 / 1x4 Narrow Vertical (< 115dp width)
-            isNarrow -> {
-                NarrowVerticalLayout(
-                    steps = steps,
-                    goal = goal,
-                    progressRatio = progressRatio,
-                    contentWidth = contentWidth,
-                    res = res
-                )
-            }
-            // Tall Layout with stats metrics (> 3 rows tall: height >= 260dp, e.g. 3x4, 4x4)
-            isTall -> {
-                LargeTallLayout(
-                    steps = steps,
-                    goal = goal,
-                    progressRatio = progressRatio,
-                    contentWidth = contentWidth,
-                    width = width,
-                    res = res
-                )
-            }
-            // Standard 2x2, 2x3, 2x4, 3x2, 4x2, 3x3, 4x3 Grid (steps + out of goal + percentage)
-            else -> {
-                StandardSquareLayout(
-                    steps = steps,
-                    goal = goal,
-                    progressRatio = progressRatio,
-                    contentWidth = contentWidth,
-                    res = res
-                )
-            }
+            isNarrow && isCompactHeight -> Widget1x1(snapshot, colors)
+            isCompactHeight && !isWide -> Widget2x1(snapshot, colors)
+            isCompactHeight && isWide -> Widget4x1(snapshot, colors, res)
+            isNarrow && !isCompactHeight -> Widget1x2(snapshot, colors)
+            !isWide && !isTall -> Widget2x2(snapshot, colors)
+            !isWide && isTall -> Widget2x3(snapshot, colors, res)
+            isWide && !isTall -> Widget4x2(snapshot, colors, res)
+            else -> Widget3x3(snapshot, colors, res)
         }
     }
 }
 
-/**
- * 1x1 Ultra Compact Layout: Progress Bar + Steps Count only (no /XXXX)
- */
 @Composable
-private fun UltraCompactLayout(
-    steps: Int,
-    progressRatio: Float,
-    contentWidth: Dp
+private fun Widget1x1(
+    snapshot: WidgetSnapshot,
+    colors: MaterialYouWidgetColors
 ) {
-    Column(
-        modifier = GlanceModifier.fillMaxSize(),
-        horizontalAlignment = Alignment.Start,
-        verticalAlignment = Alignment.Top
+    val ring = WidgetMaterialYou.createSmoothRingBitmap(
+        sizePx = 180,
+        progressRatio = snapshot.todayProgress,
+        activeColor = colors.primary,
+        trackColor = colors.track,
+        strokeRatio = 0.11f,
+        openBottom = true
+    )
+    Box(
+        modifier = GlanceModifier.size(62.dp),
+        contentAlignment = Alignment.Center
     ) {
-        StepProgressBar(
-            progressRatio = progressRatio,
-            availableWidth = contentWidth,
-            barHeight = 14.dp,
-            barCornerRadius = 7.dp,
-            innerPadding = 2.dp
+        Image(
+            provider = ImageProvider(ring),
+            contentDescription = null,
+            modifier = GlanceModifier.fillMaxSize()
         )
-        Spacer(modifier = GlanceModifier.defaultWeight())
         Text(
-            text = if (steps >= 10000) String.format(Locale.US, "%.1fk", steps / 1000f) else "$steps",
+            text = formatCompactSteps(snapshot.todaySteps),
             style = TextStyle(
-                color = GlanceTheme.colors.onSurface,
-                fontSize = 20.sp,
+                color = GlanceTheme.colors.primary,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
-            )
+            ),
+            maxLines = 1
         )
     }
 }
 
-/**
- * 2x1, 3x1, 4x1 Horizontal Banner Layout: "3760 out of 6000" + Progress Bar
- */
 @Composable
-private fun HorizontalBannerLayout(
-    steps: Int,
-    goal: Int,
-    progressRatio: Float,
-    contentWidth: Dp,
-    res: android.content.Context
+private fun Widget2x1(
+    snapshot: WidgetSnapshot,
+    colors: MaterialYouWidgetColors
 ) {
+    val pct = (snapshot.todayProgress * 100).toInt()
+    val ring = WidgetMaterialYou.createSmoothRingBitmap(
+        sizePx = 168,
+        progressRatio = snapshot.todayProgress,
+        activeColor = colors.primary,
+        trackColor = colors.track,
+        strokeRatio = 0.12f,
+        openBottom = false
+    )
+
+    Row(
+        modifier = GlanceModifier.fillMaxSize(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = GlanceModifier.size(56.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                provider = ImageProvider(ring),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxSize()
+            )
+            Text(
+                text = "$pct%",
+                style = TextStyle(
+                    color = GlanceTheme.colors.primary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+        }
+        Spacer(modifier = GlanceModifier.width(12.dp))
+        Column(
+            modifier = GlanceModifier.defaultWeight(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = WidgetMaterialYou.formatGrouped(snapshot.todaySteps),
+                style = TextStyle(
+                    color = GlanceTheme.colors.primary,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun Widget4x1(
+    snapshot: WidgetSnapshot,
+    colors: MaterialYouWidgetColors,
+    res: Context
+) {
+    val pct = (snapshot.todayProgress * 100).toInt()
+    val ring = WidgetMaterialYou.createSmoothRingBitmap(
+        sizePx = 168,
+        progressRatio = snapshot.todayProgress,
+        activeColor = colors.primary,
+        trackColor = colors.track,
+        strokeRatio = 0.12f,
+        openBottom = false
+    )
+    val bars = WidgetMaterialYou.createWeeklyBarsBitmap(
+        widthPx = 300,
+        heightPx = 120,
+        days = snapshot.last7Days,
+        activeColor = colors.primary,
+        trackColor = colors.track,
+        avgLineColor = colors.avgLine,
+        avgSteps = snapshot.avgDailySteps
+    )
+
+    Row(
+        modifier = GlanceModifier.fillMaxSize(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = GlanceModifier.size(58.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                provider = ImageProvider(ring),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxSize()
+            )
+            Text(
+                text = "$pct%",
+                style = TextStyle(
+                    color = GlanceTheme.colors.primary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+        }
+        Spacer(modifier = GlanceModifier.width(10.dp))
+        Column(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = WidgetMaterialYou.formatGrouped(snapshot.todaySteps),
+                style = TextStyle(
+                    color = GlanceTheme.colors.primary,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+        }
+        Spacer(modifier = GlanceModifier.width(10.dp))
+        Column(
+            modifier = GlanceModifier.defaultWeight(),
+            horizontalAlignment = Alignment.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                provider = ImageProvider(bars),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxWidth().height(46.dp)
+            )
+            Text(
+                text = res.getString(
+                    R.string.widget_avg_short,
+                    WidgetMaterialYou.formatGrouped(snapshot.avgDailySteps)
+                ),
+                style = TextStyle(
+                    color = GlanceTheme.colors.primary,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun Widget1x2(
+    snapshot: WidgetSnapshot,
+    colors: MaterialYouWidgetColors
+) {
+    val pct = (snapshot.todayProgress * 100).toInt()
+    val ring = WidgetMaterialYou.createSmoothRingBitmap(
+        sizePx = 192,
+        progressRatio = snapshot.todayProgress,
+        activeColor = colors.primary,
+        trackColor = colors.track,
+        strokeRatio = 0.11f,
+        openBottom = false
+    )
+
+    Column(
+        modifier = GlanceModifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = GlanceModifier.size(68.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                provider = ImageProvider(ring),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxSize()
+            )
+            Text(
+                text = "$pct%",
+                style = TextStyle(
+                    color = GlanceTheme.colors.primary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+        }
+        Spacer(modifier = GlanceModifier.height(10.dp))
+        Text(
+            text = WidgetMaterialYou.formatGrouped(snapshot.todaySteps),
+            style = TextStyle(
+                color = GlanceTheme.colors.primary,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            ),
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun Widget2x2(
+    snapshot: WidgetSnapshot,
+    colors: MaterialYouWidgetColors
+) {
+    val ring = WidgetMaterialYou.createSmoothRingBitmap(
+        sizePx = 360,
+        progressRatio = snapshot.todayProgress,
+        activeColor = colors.primary,
+        trackColor = colors.track,
+        strokeRatio = 0.095f,
+        openBottom = true
+    )
+
+    Box(
+        modifier = GlanceModifier.size(136.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            provider = ImageProvider(ring),
+            contentDescription = null,
+            modifier = GlanceModifier.fillMaxSize()
+        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = WidgetMaterialYou.formatGrouped(snapshot.todaySteps),
+                style = TextStyle(
+                    color = GlanceTheme.colors.primary,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun Widget2x3(
+    snapshot: WidgetSnapshot,
+    colors: MaterialYouWidgetColors,
+    res: Context
+) {
+    val ring = WidgetMaterialYou.createSmoothRingBitmap(
+        sizePx = 340,
+        progressRatio = snapshot.todayProgress,
+        activeColor = colors.primary,
+        trackColor = colors.track,
+        strokeRatio = 0.095f,
+        openBottom = true
+    )
+    val todayPct = (snapshot.todayProgress * 100).toInt()
+    val avgPct = (snapshot.avgProgress * 100).toInt()
+
+    Column(
+        modifier = GlanceModifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = GlanceModifier.size(130.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                provider = ImageProvider(ring),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxSize()
+            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = WidgetMaterialYou.formatGrouped(snapshot.todaySteps),
+                    style = TextStyle(
+                        color = GlanceTheme.colors.primary,
+                        fontSize = 23.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
+            }
+        }
+
+        Spacer(modifier = GlanceModifier.height(14.dp))
+        HorizontalDivider(colors)
+        Spacer(modifier = GlanceModifier.height(14.dp))
+
+        StatRow(
+            label = res.getString(R.string.widget_total_today_caps),
+            value = "$todayPct%"
+        )
+        Spacer(modifier = GlanceModifier.height(10.dp))
+        StatRow(
+            label = res.getString(R.string.widget_7d_avg_caps),
+            value = "$avgPct%"
+        )
+    }
+}
+
+@Composable
+private fun Widget4x2(
+    snapshot: WidgetSnapshot,
+    colors: MaterialYouWidgetColors,
+    res: Context
+) {
+    Column(
+        modifier = GlanceModifier.fillMaxSize(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            modifier = GlanceModifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Column(modifier = GlanceModifier.defaultWeight()) {
+                Text(
+                    text = "${WidgetMaterialYou.formatGrouped(snapshot.totalWeeklySteps)} ${res.getString(R.string.steps_label)}",
+                    style = TextStyle(
+                        color = GlanceTheme.colors.primary,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
+                Text(
+                    text = res.getString(R.string.widget_this_week),
+                    style = TextStyle(
+                        color = GlanceTheme.colors.onSurfaceVariant,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    maxLines = 1
+                )
+            }
+            Text(
+                text = WidgetMaterialYou.formatGrouped(snapshot.todaySteps),
+                style = TextStyle(
+                    color = GlanceTheme.colors.onSurface,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+        }
+
+        Spacer(modifier = GlanceModifier.height(10.dp))
+
+        Row(
+            modifier = GlanceModifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = GlanceModifier.defaultWeight()) {
+                WeeklyBarsSection(
+                    snapshot = snapshot,
+                    colors = colors,
+                    barHeight = 64.dp
+                )
+            }
+            Spacer(modifier = GlanceModifier.width(12.dp))
+            Text(
+                text = res.getString(
+                    R.string.widget_avg_short,
+                    WidgetMaterialYou.formatGrouped(snapshot.avgDailySteps)
+                ),
+                style = TextStyle(
+                    color = GlanceTheme.colors.primary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun Widget3x3(
+    snapshot: WidgetSnapshot,
+    colors: MaterialYouWidgetColors,
+    res: Context
+) {
+    val pct = (snapshot.todayProgress * 100).toInt()
+    val ring = WidgetMaterialYou.createSmoothRingBitmap(
+        sizePx = 260,
+        progressRatio = snapshot.todayProgress,
+        activeColor = colors.primary,
+        trackColor = colors.track,
+        strokeRatio = 0.105f,
+        openBottom = false
+    )
+    val (heightCm, weightKg) = StepMetrics.getFastHeightAndWeight(res.applicationContext ?: res)
+    val km = StepMetrics.stepsToKm(snapshot.todaySteps, heightCm).toFloat()
+    val kcal = StepMetrics.stepsToKcal(snapshot.todaySteps, heightCm, weightKg).toInt()
+
     Column(
         modifier = GlanceModifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically
@@ -199,326 +528,207 @@ private fun HorizontalBannerLayout(
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "$steps",
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurface,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+            Box(
+                modifier = GlanceModifier.size(94.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    provider = ImageProvider(ring),
+                    contentDescription = null,
+                    modifier = GlanceModifier.fillMaxSize()
                 )
-            )
-            Spacer(modifier = GlanceModifier.width(4.dp))
-            Text(
-                text = res.getString(R.string.out_of_goal, goal),
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurfaceVariant,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium
+                Text(
+                    text = "$pct%",
+                    style = TextStyle(
+                        color = GlanceTheme.colors.primary,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
                 )
-            )
+            }
+            Spacer(modifier = GlanceModifier.width(14.dp))
+            Column(modifier = GlanceModifier.defaultWeight()) {
+                Text(
+                    text = WidgetMaterialYou.formatGrouped(snapshot.todaySteps),
+                    style = TextStyle(
+                        color = GlanceTheme.colors.primary,
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
+                Spacer(modifier = GlanceModifier.height(2.dp))
+                Text(
+                    text = "${WidgetLocaleHelper.formatDistance(res, km, true)} | ${res.getString(R.string.kcal_value, kcal)}",
+                    style = TextStyle(
+                        color = GlanceTheme.colors.onSurfaceVariant,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Normal
+                    ),
+                    maxLines = 1
+                )
+            }
         }
-        Spacer(modifier = GlanceModifier.height(6.dp))
-        StepProgressBar(
-            progressRatio = progressRatio,
-            availableWidth = contentWidth,
-            barHeight = 16.dp,
-            barCornerRadius = 8.dp,
-            innerPadding = 2.dp
-        )
-    }
-}
 
-/**
- * 1x2, 1x3, 1x4 Narrow Vertical Layout
- */
-@Composable
-private fun NarrowVerticalLayout(
-    steps: Int,
-    goal: Int,
-    progressRatio: Float,
-    contentWidth: Dp,
-    res: android.content.Context
-) {
-    Column(
-        modifier = GlanceModifier.fillMaxSize(),
-        horizontalAlignment = Alignment.Start
-    ) {
-        StepProgressBar(
-            progressRatio = progressRatio,
-            availableWidth = contentWidth,
-            barHeight = 18.dp,
-            barCornerRadius = 9.dp,
-            innerPadding = 2.dp
-        )
-        Spacer(modifier = GlanceModifier.defaultWeight())
-        Text(
-            text = if (steps >= 10000) String.format(Locale.US, "%.1fk", steps / 1000f) else "$steps",
-            style = TextStyle(
-                color = GlanceTheme.colors.onSurface,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-        )
-        Spacer(modifier = GlanceModifier.height(2.dp))
-        Text(
-            text = res.getString(R.string.out_of_goal, goal),
-            style = TextStyle(
-                color = GlanceTheme.colors.onSurfaceVariant,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
-            )
-        )
-        Spacer(modifier = GlanceModifier.height(2.dp))
-        Text(
-            text = "${(progressRatio * 100).toInt()}%",
-            style = TextStyle(
-                color = GlanceTheme.colors.primary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
-            )
-        )
-    }
-}
-
-/**
- * Standard 2x2, 2x3, 2x4, 3x2, 4x2, 3x3, 4x3 Layout:
- * Top: Progress bar
- * Upper: "XXXX steps" \n "out of XXXX" \n "XX%"
- */
-@Composable
-private fun StandardSquareLayout(
-    steps: Int,
-    goal: Int,
-    progressRatio: Float,
-    contentWidth: Dp,
-    res: android.content.Context
-) {
-    Column(
-        modifier = GlanceModifier.fillMaxSize(),
-        horizontalAlignment = Alignment.Start
-    ) {
-        StepProgressBar(
-            progressRatio = progressRatio,
-            availableWidth = contentWidth,
-            barHeight = 26.dp,
-            barCornerRadius = 13.dp,
-            innerPadding = 3.dp
-        )
         Spacer(modifier = GlanceModifier.height(14.dp))
-        Column(horizontalAlignment = Alignment.Start) {
-            Text(
-                text = res.getString(R.string.steps_count, steps),
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurface,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-            Spacer(modifier = GlanceModifier.height(2.dp))
-            Text(
-                text = res.getString(R.string.out_of_goal, goal),
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurfaceVariant,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            )
-            Spacer(modifier = GlanceModifier.height(4.dp))
-            Text(
-                text = "${(progressRatio * 100).toInt()}%",
-                style = TextStyle(
-                    color = GlanceTheme.colors.primary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-        }
-        Spacer(modifier = GlanceModifier.defaultWeight())
-    }
-}
+        HorizontalDivider(colors)
+        Spacer(modifier = GlanceModifier.height(12.dp))
 
-/**
- * 3x4, 4x4 Large Tall Layout (> 3 rows tall: height >= 260dp)
- */
-@Composable
-private fun LargeTallLayout(
-    steps: Int,
-    goal: Int,
-    progressRatio: Float,
-    contentWidth: Dp,
-    width: Dp,
-    res: android.content.Context
-) {
-    Column(
-        modifier = GlanceModifier.fillMaxSize(),
-        horizontalAlignment = Alignment.Start
-    ) {
-        // Header
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = res.getString(R.string.today_steps_label),
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurfaceVariant,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            )
-            Spacer(modifier = GlanceModifier.defaultWeight())
-            Box(
-                modifier = GlanceModifier
-                    .background(GlanceTheme.colors.surfaceVariant)
-                    .cornerRadius(12.dp)
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
-            ) {
+            Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
-                    text = "${(progressRatio * 100).toInt()}%",
+                    text = res.getString(R.string.widget_this_week),
                     style = TextStyle(
-                        color = GlanceTheme.colors.primary,
-                        fontSize = 13.sp,
+                        color = GlanceTheme.colors.onSurfaceVariant,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    maxLines = 1
+                )
+                Text(
+                    text = "${WidgetMaterialYou.formatGrouped(snapshot.totalWeeklySteps)} ${res.getString(R.string.steps_label)}",
+                    style = TextStyle(
+                        color = GlanceTheme.colors.onSurface,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
-                    )
+                    ),
+                    maxLines = 1
                 )
             }
+            Text(
+                text = res.getString(
+                    R.string.widget_avg_short,
+                    WidgetMaterialYou.formatGrouped(snapshot.avgDailySteps)
+                ),
+                style = TextStyle(
+                    color = GlanceTheme.colors.primary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                maxLines = 1
+            )
         }
 
         Spacer(modifier = GlanceModifier.height(10.dp))
-
-        StepProgressBar(
-            progressRatio = progressRatio,
-            availableWidth = contentWidth,
-            barHeight = 28.dp,
-            barCornerRadius = 14.dp,
-            innerPadding = 3.dp
+        WeeklyBarsSection(
+            snapshot = snapshot,
+            colors = colors,
+            barHeight = 72.dp
         )
+    }
+}
 
-        Spacer(modifier = GlanceModifier.defaultWeight())
+@Composable
+private fun WeeklyBarsSection(
+    snapshot: WidgetSnapshot,
+    colors: MaterialYouWidgetColors,
+    barHeight: Dp
+) {
+    val bars = WidgetMaterialYou.createWeeklyBarsBitmap(
+        widthPx = 420,
+        heightPx = 150,
+        days = snapshot.last7Days,
+        activeColor = colors.primary,
+        trackColor = colors.track,
+        avgLineColor = colors.avgLine,
+        avgSteps = snapshot.avgDailySteps
+    )
 
-        // Large step count
-        Text(
-            text = "$steps",
-            style = TextStyle(
-                color = GlanceTheme.colors.onSurface,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold
-            )
+    Column(modifier = GlanceModifier.fillMaxWidth()) {
+        Image(
+            provider = ImageProvider(bars),
+            contentDescription = null,
+            modifier = GlanceModifier.fillMaxWidth().height(barHeight)
         )
-        Spacer(modifier = GlanceModifier.height(2.dp))
-        Text(
-            text = res.getString(R.string.out_of_goal, goal),
-            style = TextStyle(
-                color = GlanceTheme.colors.onSurfaceVariant,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium
-            )
-        )
-
-        Spacer(modifier = GlanceModifier.defaultWeight())
-
-        // Bottom Stats Row (Distance, Calories, Active)
-        val (heightCm, weightKg) = StepMetrics.getFastHeightAndWeight(res.applicationContext ?: res)
-        val distanceKm = StepMetrics.stepsToKm(steps, heightCm).toFloat()
-        val caloriesKcal = StepMetrics.stepsToKcal(steps, heightCm, weightKg).toInt()
+        Spacer(modifier = GlanceModifier.height(6.dp))
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            WidgetStatCard(
-                label = res.getString(R.string.distance_label),
-                value = WidgetLocaleHelper.formatDistance(res, distanceKm, true),
-                modifier = GlanceModifier.defaultWeight()
-            )
-            Spacer(modifier = GlanceModifier.width(8.dp))
-            WidgetStatCard(
-                label = res.getString(R.string.calories_label),
-                value = res.getString(R.string.kcal_value, caloriesKcal),
-                modifier = GlanceModifier.defaultWeight()
-            )
-            if (width >= 240.dp) {
-                Spacer(modifier = GlanceModifier.width(8.dp))
-                WidgetStatCard(
-                    label = res.getString(R.string.active_label),
-                    value = res.getString(R.string.min_value, (steps / 100).coerceAtLeast(1)),
-                    modifier = GlanceModifier.defaultWeight()
-                )
+            snapshot.last7Days.forEach { day ->
+                Box(
+                    modifier = GlanceModifier.defaultWeight(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (day.isToday) {
+                        Box(
+                            modifier = GlanceModifier
+                                .size(20.dp)
+                                .background(GlanceTheme.colors.onSurface)
+                                .cornerRadius(10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = day.dayLabel,
+                                style = TextStyle(
+                                    color = GlanceTheme.colors.surface,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                maxLines = 1
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = day.dayLabel,
+                            style = TextStyle(
+                                color = GlanceTheme.colors.onSurfaceVariant,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Medium
+                            ),
+                            maxLines = 1
+                        )
+                    }
+                }
             }
         }
     }
 }
 
-/**
- * Adaptive Progress Bar Pill that seamlessly adapts to any width
- */
 @Composable
-private fun StepProgressBar(
-    progressRatio: Float,
-    availableWidth: Dp,
-    barHeight: Dp = 26.dp,
-    barCornerRadius: Dp = 13.dp,
-    innerPadding: Dp = 3.dp,
-    modifier: GlanceModifier = GlanceModifier
-) {
-    val trackInnerWidth = (availableWidth - (innerPadding * 2)).coerceAtLeast(4.dp)
-    val activePillWidth = (trackInnerWidth * progressRatio).coerceIn(
-        if (progressRatio > 0.005f) 8.dp else 0.dp,
-        trackInnerWidth
-    )
+private fun StatRow(label: String, value: String) {
+    Row(
+        modifier = GlanceModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = TextStyle(
+                color = GlanceTheme.colors.onSurfaceVariant,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            modifier = GlanceModifier.defaultWeight(),
+            maxLines = 1
+        )
+        Text(
+            text = value,
+            style = TextStyle(
+                color = GlanceTheme.colors.primary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            ),
+            maxLines = 1
+        )
+    }
+}
 
+@Composable
+private fun HorizontalDivider(colors: MaterialYouWidgetColors) {
     Box(
-        modifier = modifier
+        modifier = GlanceModifier
             .fillMaxWidth()
-            .height(barHeight)
-            .background(GlanceTheme.colors.surfaceVariant)
-            .cornerRadius(barCornerRadius)
-            .padding(innerPadding)
-    ) {
-        if (progressRatio > 0f) {
-            Box(
-                modifier = GlanceModifier
-                    .width(activePillWidth)
-                    .fillMaxHeight()
-                    .background(GlanceTheme.colors.primary)
-                    .cornerRadius((barCornerRadius - innerPadding).coerceAtLeast(2.dp))
-            ) {}
-        }
-    }
+            .height(1.dp)
+            .background(androidx.glance.unit.ColorProvider(androidx.compose.ui.graphics.Color(colors.track)))
+    ) {}
 }
 
-@Composable
-private fun WidgetStatCard(
-    label: String,
-    value: String,
-    modifier: GlanceModifier = GlanceModifier
-) {
-    Box(
-        modifier = modifier
-            .background(GlanceTheme.colors.surfaceVariant)
-            .cornerRadius(14.dp)
-            .padding(8.dp)
-    ) {
-        Column(horizontalAlignment = Alignment.Start) {
-            Text(
-                text = label,
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurfaceVariant,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            )
-            Spacer(modifier = GlanceModifier.height(2.dp))
-            Text(
-                text = value,
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurface,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-        }
-    }
+private fun formatCompactSteps(steps: Int): String = when {
+    steps >= 10000 -> String.format(Locale.US, "%dk", steps / 1000)
+    steps >= 1000 -> String.format(Locale.US, "%.1fk", steps / 1000f)
+    else -> steps.toString()
 }
-
-
-

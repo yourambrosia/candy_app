@@ -49,6 +49,10 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToSettings: () -> Unit) {
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (selectedTab == 0 && selectedPeriodIdx == 0) {
+                    bottomBarVisible = true
+                    return Offset.Zero
+                }
                 if (available.y < -12f) {
                     bottomBarVisible = false
                 } else if (available.y > 12f) {

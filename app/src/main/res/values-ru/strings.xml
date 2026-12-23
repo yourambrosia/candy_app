@@ -23,6 +23,7 @@
 
     <!-- Appearance / Theme -->
     <string name="theme_setting">Внешний вид</string>
+    <string name="theme_item_title">Тема</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="theme_system">Системная по умолчанию</string>
@@ -63,9 +64,16 @@
     <string name="vibration_buttons_subtitle">Вибрация при нажатии кнопок, переключателей и диалогов</string>
 
     <!-- Widgets -->
-    <string name="widget_pill_name">Шаги: Шкала прогресса</string>
-    <string name="widget_circular_name">Шаги: Кольцо активности</string>
-    <string name="widget_weekly_name">Шаги: Недельный график</string>
+    <string name="widget_pill_name">Шаги: Компакт</string>
+    <string name="widget_circular_name">Шаги: Кольцо</string>
+    <string name="widget_weekly_name">Шаги: График недели</string>
+    <string name="widget_this_week_name">Шаги: Эта неделя</string>
+    <string name="widget_minimal_name">Шаги: Минимал</string>
+    <string name="widget_this_week">Эта неделя</string>
+    <string name="widget_avg_short">Ср. %1$s</string>
+    <string name="widget_total_today_caps">ЗА СЕГОДНЯ</string>
+    <string name="widget_7d_avg_caps">СРЕДНЕЕ ЗА 7 ДН</string>
+    <string name="widget_goal_colon">Цель: %1$s</string>
 
     <!-- Permissions -->
     <string name="permission_required_title">Нужно разрешение</string>
@@ -157,7 +165,7 @@
     <string name="unit_kcal">ккал</string>
     <string name="unit_min">мин</string>
     <string name="week_total_steps">Всего за 7 дней: %1$s шагов</string>
-    <string name="goal_reached">Цель выполнена! 🎉</string>
+    <string name="goal_reached">Цель выполнена!</string>
     <string name="remaining_to_go">Осталось %1$s шагов</string>
     <string name="done_emoji">Выполнено 🎉</string>
     <string name="remaining_left">Осталось %1$s</string>
@@ -198,7 +206,7 @@
     <string name="goal_notification_setting_title">Поздравление о выполнении цели</string>
     <string name="goal_notification_setting_subtitle">Присылать уведомление, когда дневная норма шагов пройдена</string>
     <string name="goal_notification_channel_name">Достижение дневной цели</string>
-    <string name="goal_notification_title">Цель выполнена! 🎉</string>
+    <string name="goal_notification_title">Цель выполнена!</string>
     <string name="goal_notification_body">Отличная прогулка! Вы прошли уже %1$d шагов за сегодня.</string>
 
     <string name="profile_metrics_header">Параметры тела</string>
@@ -265,6 +273,10 @@
     <string name="onboarding_feat_privacy_text">Без интернета и аккаунтов. Данные только на телефоне, резервную копию можно сделать в настройках.</string>
     <string name="onboarding_ring_title">Стиль кольца</string>
     <string name="onboarding_ring_subtitle">Выберите, как будет выглядеть кольцо прогресса</string>
+    <string name="preset_first">Первый</string>
+    <string name="preset_second">Второй</string>
+    <string name="preset_third">Третий</string>
+    <string name="preset_fourth">Четвёртый</string>
 
     <!-- About -->
     <string name="about_header">О приложении</string>

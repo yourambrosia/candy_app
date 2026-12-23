@@ -65,7 +65,6 @@ fun TodayScreen(
     val userHeightCm by viewModel.userHeightCm.collectAsState()
     val userWeightKg by viewModel.userWeightKg.collectAsState()
     var showGoalDialog by remember { mutableStateOf(false) }
-    var showRingDesignSheet by remember { mutableStateOf(false) }
 
     val waveFreq by viewModel.waveFrequency.collectAsState()
     val waveAmp by viewModel.waveAmplitude.collectAsState()
@@ -151,20 +150,15 @@ fun TodayScreen(
                             Box(
                                 modifier = Modifier
                                     .size(268.dp)
-                                    .combinedClickable(
+                                    .clickable(
                                         interactionSource = remember { MutableInteractionSource() },
-                                        indication = null,
-                                        onLongClick = {
+                                        indication = null
+                                    ) {
+                                        if (currentSteps >= currentGoal) {
                                             HapticHelper.performButtonHaptic(context, haptic)
-                                            showRingDesignSheet = true
-                                        },
-                                        onClick = {
-                                            if (currentSteps >= currentGoal) {
-                                                HapticHelper.performButtonHaptic(context, haptic)
-                                                confettiBurstKey++
-                                            }
+                                            confettiBurstKey++
                                         }
-                                    ),
+                                    },
                                 contentAlignment = Alignment.Center
                             ) {
                                 ExpressiveCircularProgress(
@@ -275,7 +269,7 @@ fun TodayScreen(
                                 MetricChip(Icons.Filled.Place, stringResource(R.string.km), String.format(Locale.US, "%.1f", km), MaterialTheme.colorScheme.onSurface)
                             }
                             Box(modifier = Modifier.weight(1f)) {
-                                MetricChip(Icons.Filled.Schedule, stringResource(R.string.time), "$minutes", MaterialTheme.colorScheme.onSurface)
+                                MetricChip(Icons.Filled.AccessTimeFilled, stringResource(R.string.time), "$minutes", MaterialTheme.colorScheme.onSurface)
                             }
                             Box(modifier = Modifier.weight(1f)) {
                                 MetricChip(Icons.Filled.LocalFireDepartment, stringResource(R.string.calories), String.format(Locale.US, "%.0f", kcal), MaterialTheme.colorScheme.onSurface)
@@ -323,13 +317,6 @@ fun TodayScreen(
                 if (testSteps != 0) viewModel.addStepsTest(testSteps)
                 showGoalDialog = false
             }
-        )
-    }
-
-    if (showRingDesignSheet) {
-        RingDesignSheet(
-            viewModel = viewModel,
-            onDismiss = { showRingDesignSheet = false }
         )
     }
 }

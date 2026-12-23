@@ -64,11 +64,14 @@ fun expressiveGroupShape(index: Int, count: Int): RoundedCornerShape = when {
 fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
     var showThemeDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showRingPresetDialog by remember { mutableStateOf(false) }
     var showHeightDialog by remember { mutableStateOf(false) }
     var showWeightDialog by remember { mutableStateOf(false) }
-    var showRingDesignSheet by remember { mutableStateOf(false) }
     val currentTheme by viewModel.theme.collectAsState()
     val currentLanguage by viewModel.language.collectAsState()
+    val waveAmp by viewModel.waveAmplitude.collectAsState()
+    val waveFreq by viewModel.waveFrequency.collectAsState()
+    val ringStroke by viewModel.ringStrokeWidth.collectAsState()
     val goalNotificationEnabled by viewModel.goalNotificationEnabled.collectAsState()
     val userHeightCm by viewModel.userHeightCm.collectAsState()
     val userWeightKg by viewModel.userWeightKg.collectAsState()
@@ -141,7 +144,7 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
 
             item {
                 SettingsClickableItem(
-                    title = stringResource(R.string.theme_setting),
+                    title = stringResource(R.string.theme_item_title),
                     subtitle = when (currentTheme) {
                         AppTheme.LIGHT -> stringResource(R.string.theme_light)
                         AppTheme.DARK -> stringResource(R.string.theme_dark)
@@ -174,19 +177,6 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
             }
 
             item {
-                SettingsClickableItem(
-                    title = stringResource(R.string.ring_design_setting_title),
-                    subtitle = stringResource(R.string.ring_design_setting_subtitle),
-                    icon = Icons.Default.Tune,
-                    onClick = { showRingDesignSheet = true },
-                    shape = expressiveGroupShape(2, appearanceCount),
-                    badgePolygon = MaterialShapes.Cookie6Sided,
-                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
-                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-
-            item {
                 val vibrationBottomBar by viewModel.vibrationBottomBar.collectAsState()
                 val vibrationTopBar by viewModel.vibrationTopBar.collectAsState()
                 val vibrationButtons by viewModel.vibrationButtons.collectAsState()
@@ -197,10 +187,29 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                     icon = Icons.Default.Vibration,
                     checked = vibrationEnabled,
                     onCheckedChange = { viewModel.setAllVibrationEnabled(it) },
-                    shape = expressiveGroupShape(3, appearanceCount),
+                    shape = expressiveGroupShape(2, appearanceCount),
                     badgePolygon = MaterialShapes.Cookie7Sided,
                     badgeColor = MaterialTheme.colorScheme.secondaryContainer,
                     badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+
+            item {
+                val presetName = when (Triple(waveAmp, waveFreq, ringStroke)) {
+                    Triple(5f, 17f, 7f) -> stringResource(R.string.preset_second)
+                    Triple(7f, 21f, 7f) -> stringResource(R.string.preset_third)
+                    Triple(6f, 16f, 9f) -> stringResource(R.string.preset_fourth)
+                    else -> stringResource(R.string.preset_first)
+                }
+                SettingsClickableItem(
+                    title = stringResource(R.string.onboarding_ring_title),
+                    subtitle = presetName,
+                    icon = Icons.Default.DonutLarge,
+                    onClick = { showRingPresetDialog = true },
+                    shape = expressiveGroupShape(3, appearanceCount),
+                    badgePolygon = MaterialShapes.Cookie6Sided,
+                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
 
@@ -314,8 +323,8 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
 
             item {
                 SettingsClickableItem(
-                    title = stringResource(R.string.about_version_title, BuildConfig.VERSION_NAME),
-                    subtitle = stringResource(R.string.about_version_subtitle),
+                    title = "Конфета \uD83E\uDD76 v${BuildConfig.VERSION_NAME}",
+                    subtitle = "",
                     icon = Icons.Default.Info,
                     onClick = {},
                     shape = expressiveGroupShape(0, 2),
@@ -372,6 +381,19 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
         )
     }
 
+    if (showRingPresetDialog) {
+        RingPresetSelectionDialog(
+            currentPreset = Triple(waveAmp, waveFreq, ringStroke),
+            onPresetSelected = { (amp, freq, stroke) ->
+                viewModel.updateWaveAmplitude(amp, persist = true)
+                viewModel.updateWaveFrequency(freq, persist = true)
+                viewModel.updateRingStrokeWidth(stroke, persist = true)
+                showRingPresetDialog = false
+            },
+            onDismiss = { showRingPresetDialog = false }
+        )
+    }
+
     if (showHeightDialog) {
         BodyMetricDialog(
             title = stringResource(R.string.edit_height_title),
@@ -401,13 +423,6 @@ fun SettingsScreen(viewModel: MainViewModel, onNavigateBack: () -> Unit) {
                 viewModel.setUserWeightKg(it)
                 showWeightDialog = false
             }
-        )
-    }
-
-    if (showRingDesignSheet) {
-        RingDesignSheet(
-            viewModel = viewModel,
-            onDismiss = { showRingDesignSheet = false }
         )
     }
 }
@@ -488,11 +503,13 @@ fun SettingsClickableItem(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = title, style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (subtitle.isNotEmpty()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -583,11 +600,13 @@ fun SettingsSwitchItem(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = title, style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (subtitle.isNotEmpty()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             Spacer(modifier = Modifier.width(12.dp))
             Switch(
@@ -624,6 +643,54 @@ fun SettingsSwitchItem(
     } else {
         rowContent()
     }
+}
+
+@Composable
+fun RingPresetSelectionDialog(
+    currentPreset: Triple<Float, Float, Float>,
+    onPresetSelected: (Triple<Float, Float, Float>) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val presets = listOf(
+        Triple(4f, 10f, 7f) to stringResource(R.string.preset_first),
+        Triple(5f, 17f, 7f) to stringResource(R.string.preset_second),
+        Triple(7f, 21f, 7f) to stringResource(R.string.preset_third),
+        Triple(6f, 16f, 9f) to stringResource(R.string.preset_fourth)
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.onboarding_ring_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black) },
+        text = {
+            Column {
+                presets.forEach { (preset, label) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                onPresetSelected(preset)
+                                onDismiss()
+                            }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = currentPreset == preset,
+                            onClick = {
+                                onPresetSelected(preset)
+                                onDismiss()
+                            }
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), fontWeight = FontWeight.Black) }
+        },
+        shape = RoundedCornerShape(28.dp)
+    )
 }
 
 @Composable

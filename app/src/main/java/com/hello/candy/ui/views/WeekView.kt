@@ -22,7 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.AccessTimeFilled
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -287,7 +287,7 @@ fun WeekView(
                     } else {
                         "$minutes" to stringResource(R.string.time)
                     }
-                    MetricChip(Icons.Filled.Schedule, timeLabel, timeVal, MaterialTheme.colorScheme.onSurface)
+                    MetricChip(Icons.Filled.AccessTimeFilled, timeLabel, timeVal, MaterialTheme.colorScheme.onSurface)
                 }
                 Box(modifier = Modifier.weight(1f)) {
                     MetricChip(Icons.Filled.LocalFireDepartment, stringResource(R.string.calories), String.format(Locale.US, "%.0f", kcal), MaterialTheme.colorScheme.onSurface)

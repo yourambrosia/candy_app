@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:description="@string/widget_pill_name"
+    android:description="@string/app_name"
     android:initialLayout="@layout/glance_default_layout"
-    android:minWidth="40dp"
-    android:minHeight="40dp"
+    android:previewLayout="@layout/widget_preview_my_ring"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
     android:minResizeWidth="40dp"
     android:minResizeHeight="40dp"
     android:maxResizeWidth="512dp"
