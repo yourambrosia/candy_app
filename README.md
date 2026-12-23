@@ -1,62 +1,37 @@
 <div align="center">
-  <img src="app/src/main/ic_launcher_candy-playstore.png" width="112" alt="Иконка Candy" />
+  <img src="app/src/main/ic_launcher_candy-playstore.png" width="104" alt="Candy" />
   <h1>Candy</h1>
-  <p><b>Офлайн-счётчик шагов в стиле Material 3 Expressive с адаптивным виджетом Material You для Android</b></p>
+  <p>Простой офлайн-счётчик шагов для Android в стиле Material 3 Expressive</p>
+  <p><b>Русский</b> • <a href="README.en.md">English</a></p>
   <p>
-    <b>Русский</b> • <a href="README.en.md">English</a>
-  </p>
-  <p>
-    <a href="https://github.com/yourambrosia/candy_app/actions/workflows/build.yml">
-      <img src="https://github.com/yourambrosia/candy_app/actions/workflows/build.yml/badge.svg" alt="Android CI" />
-    </a>
-    <a href="https://github.com/yourambrosia/candy_app/releases/latest">
-      <img src="https://img.shields.io/github/v/release/yourambrosia/candy_app?label=Release" alt="Latest Release" />
-    </a>
-    <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" />
-    </a>
-    <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84.svg" alt="Android 8.0+" />
-  </p>
-  <p>
-    <a href="https://github.com/yourambrosia/candy_app/releases/latest"><b>Скачать последний APK</b></a>
+    <a href="https://github.com/yourambrosia/candy_app/releases/latest"><b>Скачать APK</b></a>
+    &nbsp;•&nbsp;
+    <a href="LICENSE">MIT</a>
   </p>
 </div>
 
----
-
-## Скриншоты
-
 <p align="center">
-  <img src="docs/screenshots/today.png" width="240" alt="Экран «Сегодня»" />
+  <img src="docs/screenshots/today.png" width="240" alt="Сегодня" />
   &nbsp;&nbsp;
-  <img src="docs/screenshots/week.png" width="240" alt="Экран «Неделя»" />
+  <img src="docs/screenshots/week.png" width="240" alt="Неделя" />
   &nbsp;&nbsp;
-  <img src="docs/screenshots/trophies.png" width="240" alt="Экран «Трофеи»" />
+  <img src="docs/screenshots/trophies.png" width="240" alt="Трофеи" />
 </p>
 
----
+## Что внутри
 
-## Возможности
+- Шаги считаются через встроенный датчик телефона (`TYPE_STEP_COUNTER`), без интернета, рекламы и аккаунтов.
+- Статистика за день (с разбивкой по часам), неделю и по месяцам за год.
+- Цвета подтягиваются из обоев (Material You), много пружинных анимаций и фигур.
+- 4 стиля волнистого кольца — выбираются при первом запуске или в *Настройки → Стиль кольца*.
+- Трофеи за пройденные шаги.
+- Один виджет на рабочий стол — сам перестраивается под размер от `1×1` до `4×2` и `3×3`.
+- Бэкап и восстановление истории в JSON.
+- Языки: русский и английский.
 
-- **Стиль Android 16 Material 3 Expressive:** живые пружинные анимации, адаптивные цвета от обоев (Material You), заполненные иконки, плавающая нижняя панель со случайными фигурами при нажатии и проведением пальцем как на iOS.
-- **4 пресета кольца шагов:** выберите один из 4 стилей волнистого кольца при первой настройке или в любой момент в *Настройки → Стиль кольца*.
-- **Мастер первой настройки:** приветственный экран в стиле Google Pixel с физикой прыгающих фигур, выбором темы, цели, роста/веса и стиля кольца.
-- **Статистика и графики:** подсчёт шагов через встроенный датчик телефона в фоне, график активности по часам, недельный обзор и перелистывание месяцев за год.
-- **Трофеи и единый адаптивный виджет:** достижения за рекорды с волнистым прогрессом и **один** виджет на рабочий стол (Jetpack Glance), который сам меняет раскладку при растягивании под любой размер (`1×1`, `1×2`, `2×1`, `2×2`, `2×3`, `3×3`, `4×1`, `4×2`).
-- **100% офлайн и приватность:** без доступа к интернету и аккаунтов; данные хранятся только у вас, а резервную копию можно сохранить в JSON-файл.
-- **Языки:** Русский и English.
+## Сборка
 
----
-
-## Стек
-
-- **Kotlin** (JVM 17), `minSdk 26`, `compileSdk 35`, `targetSdk 35`
-- **UI:** Jetpack Compose + Material 3 (`MotionScheme.expressive()`, `MaterialShapes`, `LinearWavyProgressIndicator`)
-- **Виджет:** Jetpack Glance (`StepWidget` с `SizeMode.Exact`)
-- **Хранение:** Room (`StepDatabase` v3) + DataStore Preferences
-- **Сенсоры:** Foreground `StepTrackerService` (`Sensor.TYPE_STEP_COUNTER`)
-
-## Сборка из исходников
+Нужен Android 8.0+ (`minSdk 26`).
 
 ```bash
 git clone https://github.com/yourambrosia/candy_app.git
@@ -64,8 +39,4 @@ cd candy_app
 ./gradlew assembleDebug
 ```
 
-Для подписанной релизной сборки укажите параметры keystore в файле `keystore.properties` в корне проекта (он в `.gitignore`: `storeFile`, `keyAlias`, `storePassword`, `keyPassword`) и выполните `./gradlew assembleRelease`.
-
-## Лицензия
-
-Проект распространяется под лицензией [MIT License](LICENSE).
+Для релизной сборки с подписью нужен `keystore.properties` в корне (`storeFile`, `keyAlias`, `storePassword`, `keyPassword`) и `./gradlew assembleRelease`.
